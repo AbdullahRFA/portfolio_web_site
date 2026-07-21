@@ -170,8 +170,6 @@ Open [http://localhost:3000](https://www.google.com/search?q=http://localhost:30
 
 ## 📸 Screenshots
 
-## 📸 Screenshots
-
 | Home | About | 
 |:---:|:---:|
 | <img src="portfolio-2026/public/Screenshots/Screenshot 2026-06-20 at 9.37.53 AM.png" width="400"> | <img src="portfolio-2026/public/Screenshots/Screenshot 2026-06-20 at 5.43.58 PM.png" width="400"> |
@@ -278,13 +276,14 @@ Contributions are welcome! If you want to refine components, enhance theme logic
 
 ---
 
-## 👨‍💻 Author
 
 **Abdullah Nazmus-Sakib**
 
-* **Role:** Computer Science & Engineering Undergraduate Developer
-* **Specializations:** Cross-Platform Mobile Applications & Software Quality Assurance Pipeline Automation
-* **GitHub:** [@AbdullahRFA](https://github.com/AbdullahRFA)
+- **Role:** Computer Science & Engineering Undergraduate Developer
+- **Specializations:** Full-Stack Developer (MERN, Python/Django/Flask, Next.js, TypeScript, MySQL) | AI/ML & SQA Learner | Flutter Developer
+- **Status:** Aspiring Software Engineer | Open to Software Engineering Internships
+- **GitHub:** [@AbdullahRFA](https://github.com/AbdullahRFA)
+- **LinkedIn:** [@AbdullahRFA](https://www.linkedin.com/in/abdullahrfa/)
 
 ---
 
