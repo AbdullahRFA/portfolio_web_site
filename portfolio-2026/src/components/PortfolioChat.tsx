@@ -99,6 +99,8 @@ export default function PortfolioChat() {
   const [isSending, setIsSending] = useState(false);
   const [isListening, setIsListening] = useState(false);
   const [canUseVoice, setCanUseVoice] = useState(false);
+  const [canSpeak, setCanSpeak] = useState(false);
+  const [speakingMessageId, setSpeakingMessageId] = useState<string | null>(null);
   const [voiceError, setVoiceError] = useState("");
   const [isOnline, setIsOnline] = useState(true);
   const inputRef = useRef<HTMLTextAreaElement>(null);
@@ -108,6 +110,7 @@ export default function PortfolioChat() {
   useEffect(() => {
     const speechWindow = window as SpeechRecognitionWindow;
     setCanUseVoice(Boolean(speechWindow.SpeechRecognition || speechWindow.webkitSpeechRecognition));
+    setCanSpeak("speechSynthesis" in window && "SpeechSynthesisUtterance" in window);
     setIsOnline(navigator.onLine);
 
     const updateOnline = () => setIsOnline(navigator.onLine);
@@ -117,6 +120,7 @@ export default function PortfolioChat() {
       window.removeEventListener("online", updateOnline);
       window.removeEventListener("offline", updateOnline);
       recognitionRef.current?.stop();
+      if ("speechSynthesis" in window) window.speechSynthesis.cancel();
     };
   }, []);
 
@@ -126,7 +130,11 @@ export default function PortfolioChat() {
 
   useEffect(() => {
     if (!isOpen && recognitionRef.current) recognitionRef.current.stop();
-  }, [isOpen]);
+    if (!isOpen && speakingMessageId && "speechSynthesis" in window) {
+      window.speechSynthesis.cancel();
+      setSpeakingMessageId(null);
+    }
+  }, [isOpen, speakingMessageId]);
 
   useEffect(() => {
     listRef.current?.scrollTo({ top: listRef.current.scrollHeight, behavior: "smooth" });
@@ -198,6 +206,32 @@ export default function PortfolioChat() {
   function submitQuestion(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     void sendQuestion(input);
+  }
+
+  function toggleReplySpeech(message: ChatMessage) {
+    if (!canSpeak) return;
+    if (speakingMessageId === message.id) {
+      window.speechSynthesis.cancel();
+      setSpeakingMessageId(null);
+      return;
+    }
+
+    const utteranceText = message.text
+      .replace(/\[(\d+)\]/g, "")
+      .replace(/\*\*(.*?)\*\*/g, "$1")
+      .replace(/`([^`]+)`/g, "$1")
+      .replace(/^\s*#{1,3}\s+/gm, "")
+      .replace(/^\s*\d+[.)]\s+/gm, "")
+      .replace(/^\s*[-*]\s+/gm, "")
+      .replace(/\s+/g, " ")
+      .trim();
+    const utterance = new SpeechSynthesisUtterance(utteranceText);
+    utterance.lang = navigator.language || "en-US";
+    utterance.onend = () => setSpeakingMessageId((current) => current === message.id ? null : current);
+    utterance.onerror = () => setSpeakingMessageId((current) => current === message.id ? null : current);
+    window.speechSynthesis.cancel();
+    setSpeakingMessageId(message.id);
+    window.speechSynthesis.speak(utterance);
   }
 
   function toggleVoiceInput() {
@@ -277,6 +311,22 @@ export default function PortfolioChat() {
               <div key={message.id} className={`flex ${message.role === "user" ? "justify-end" : "justify-start"}`}>
                 <div className={`max-w-[92%] rounded-2xl px-3.5 py-3 ${message.role === "user" ? "rounded-br-md bg-gradient-to-r from-cyan-500 to-blue-600 text-sm leading-relaxed text-white" : "rounded-bl-md border border-zinc-800 bg-zinc-900 text-zinc-200"}`}>
                   {message.role === "assistant" ? <ChatAnswer text={message.text} sources={message.sources ?? []} /> : <p className="whitespace-pre-wrap">{message.text}</p>}
+                  {message.role === "assistant" && canSpeak && (
+                    <button
+                      type="button"
+                      onClick={() => toggleReplySpeech(message)}
+                      aria-label={speakingMessageId === message.id ? "Stop reading reply aloud" : "Listen to reply"}
+                      aria-pressed={speakingMessageId === message.id}
+                      className={`mt-3 inline-flex min-h-9 items-center gap-2 rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300 ${speakingMessageId === message.id ? "border-rose-400/20 bg-rose-400/10 text-rose-200 hover:bg-rose-400/15" : "border-cyan-300/15 bg-cyan-400/10 text-cyan-200 hover:border-cyan-300/30 hover:bg-cyan-400/15"}`}
+                    >
+                      {speakingMessageId === message.id ? (
+                        <svg className="h-4 w-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2" /></svg>
+                      ) : (
+                        <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4V5Z" /><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13" /></svg>
+                      )}
+                      {speakingMessageId === message.id ? "Stop" : "Listen"}
+                    </button>
+                  )}
                   {!!message.sources?.length && (
                     <div className="mt-3 border-t border-white/10 pt-2.5">
                       <p className="mb-1.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-zinc-500">Sources</p>
