@@ -1,0 +1,481 @@
+[
+  {
+    "title": "Programming Languages",
+    "description": "Programming languages for problem-solving, web development, backend systems, and cross-platform applications.",
+    "icon": "https://img.icons8.com/fluency/48/code.png",
+    "skills": [
+      {
+        "name": "Python",
+        "level": "Language",
+        "icon": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/python/python-original.svg"
+      },
+      {
+        "name": "JavaScript ES6+",
+        "level": "Language",
+        "icon": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/javascript/javascript-original.svg"
+      },
+      {
+        "name": "TypeScript",
+        "level": "Language",
+        "icon": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/typescript/typescript-original.svg"
+      },
+      {
+        "name": "Dart",
+        "level": "Language",
+        "icon": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/dart/dart-original.svg"
+      },
+      {
+        "name": "Java",
+        "level": "Language",
+        "icon": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/java/java-original.svg"
+      },
+      {
+        "name": "C++",
+        "level": "Language",
+        "icon": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/cplusplus/cplusplus-original.svg"
+      },
+      {
+        "name": "C",
+        "level": "Language",
+        "icon": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/c/c-original.svg"
+      },
+      {
+        "name": "SQL",
+        "level": "Language",
+        "icon": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/azuresqldatabase/azuresqldatabase-original.svg"
+      }
+    ]
+  },
+  {
+    "title": "Full-Stack Web Development",
+    "description": "Modern frontend and backend technologies for building responsive, scalable, and database-driven web applications.",
+    "icon": "https://img.icons8.com/fluency/48/source-code.png",
+    "skills": [
+      {
+        "name": "Next.js",
+        "level": "Framework",
+        "icon": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/nextjs/nextjs-original.svg"
+      },
+      {
+        "name": "React.js",
+        "level": "Library",
+        "icon": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/react/react-original.svg"
+      },
+      {
+        "name": "Redux",
+        "level": "State Management",
+        "icon": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/redux/redux-original.svg"
+      },
+      {
+        "name": "TypeScript",
+        "level": "Language",
+        "icon": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/typescript/typescript-original.svg"
+      },
+      {
+        "name": "Tailwind CSS",
+        "level": "Styling",
+        "icon": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/tailwindcss/tailwindcss-original.svg"
+      },
+      {
+        "name": "HTML5",
+        "level": "Frontend",
+        "icon": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/html5/html5-original.svg"
+      },
+      {
+        "name": "CSS3",
+        "level": "Frontend",
+        "icon": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/css3/css3-original.svg"
+      },
+      {
+        "name": "Bootstrap",
+        "level": "Framework",
+        "icon": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/bootstrap/bootstrap-original.svg"
+      },
+      {
+        "name": "Django",
+        "level": "Backend",
+        "icon": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/django/django-plain.svg"
+      },
+      {
+        "name": "Django REST",
+        "level": "API Framework",
+        "icon": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/djangorest/djangorest-original.svg"
+      },
+      {
+        "name": "FastAPI",
+        "level": "API Framework",
+        "icon": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/fastapi/fastapi-original.svg"
+      },
+      {
+        "name": "Flask",
+        "level": "Backend",
+        "icon": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/flask/flask-original.svg"
+      },
+      {
+        "name": "Node.js",
+        "level": "Runtime",
+        "icon": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/nodejs/nodejs-original.svg"
+      },
+      {
+        "name": "Express.js",
+        "level": "Backend",
+        "icon": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/express/express-original.svg"
+      }
+    ]
+  },
+  {
+    "title": "AI, Machine Learning & LLM Engineering",
+    "description": "End-to-end AI/ML workflows covering classical ML, deep learning, computer vision, NLP, LLM applications, RAG, and multi-agent systems.",
+    "icon": "https://img.icons8.com/fluency/48/artificial-intelligence.png",
+    "skills": [
+      {
+        "name": "TensorFlow",
+        "level": "Deep Learning",
+        "icon": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/tensorflow/tensorflow-original.svg"
+      },
+      {
+        "name": "Keras",
+        "level": "Deep Learning",
+        "icon": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/keras/keras-original.svg"
+      },
+      {
+        "name": "Scikit-learn",
+        "level": "Machine Learning",
+        "icon": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/scikitlearn/scikitlearn-original.svg"
+      },
+      {
+        "name": "NumPy",
+        "level": "Data Science",
+        "icon": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/numpy/numpy-original.svg"
+      },
+      {
+        "name": "Pandas",
+        "level": "Data Science",
+        "icon": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/pandas/pandas-original.svg"
+      },
+      {
+        "name": "Hugging Face",
+        "level": "NLP / Transformers",
+        "icon": "https://huggingface.co/front/assets/huggingface_logo-noborder.svg"
+      },
+      {
+        "name": "LangChain",
+        "level": "LLM Framework",
+        "icon": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/langchain/langchain-original.svg"
+      },
+      {
+        "name": "OpenAI API",
+        "level": "LLM Integration",
+        "icon": "https://img.icons8.com/fluency/48/chatgpt.png"
+      },
+      {
+        "name": "Google Gemini",
+        "level": "LLM Integration",
+        "icon": "https://img.icons8.com/color/48/google-logo.png"
+      },
+      {
+        "name": "CrewAI",
+        "level": "Multi-Agent AI",
+        "icon": "https://img.icons8.com/fluency/48/artificial-intelligence.png"
+      },
+      {
+        "name": "AutoGen",
+        "level": "Multi-Agent AI",
+        "icon": "https://img.icons8.com/fluency/48/robot-2.png"
+      },
+      {
+        "name": "FAISS",
+        "level": "Vector Search",
+        "icon": "https://img.icons8.com/fluency/48/database.png"
+      },
+      {
+        "name": "ChromaDB",
+        "level": "Vector Database",
+        "icon": "https://img.icons8.com/fluency/48/database.png"
+      },
+      {
+        "name": "YOLO",
+        "level": "Object Detection",
+        "icon": "https://img.icons8.com/color/48/neural-network.png"
+      },
+      {
+        "name": "Roboflow",
+        "level": "Computer Vision",
+        "icon": "https://img.icons8.com/color/48/image.png"
+      },
+      {
+        "name": "ONNX",
+        "level": "Model Optimization",
+        "icon": "https://img.icons8.com/color/48/artificial-intelligence.png"
+      },
+      {
+        "name": "TensorRT",
+        "level": "Model Optimization",
+        "icon": "https://img.icons8.com/color/48/artificial-intelligence.png"
+      },
+      {
+        "name": "MLflow",
+        "level": "MLOps",
+        "icon": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/mlflow/mlflow-original.svg"
+      },
+      {
+        "name": "Docker",
+        "level": "Deployment",
+        "icon": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/docker/docker-original.svg"
+      }
+    ]
+  },
+  {
+    "title": "Mobile App Development",
+    "description": "Cross-platform mobile application development with scalable architecture, state management, backend integration, and production-ready features.",
+    "icon": "https://img.icons8.com/fluency/48/flutter.png",
+    "skills": [
+      {
+        "name": "Flutter",
+        "level": "Framework",
+        "icon": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/flutter/flutter-original.svg"
+      },
+      {
+        "name": "Dart",
+        "level": "Language",
+        "icon": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/dart/dart-original.svg"
+      },
+      {
+        "name": "Riverpod",
+        "level": "State Management",
+        "icon": "https://img.icons8.com/color/48/flutter.png"
+      },
+      {
+        "name": "Hooks Riverpod",
+        "level": "State Management",
+        "icon": "https://img.icons8.com/color/48/flutter.png"
+      },
+      {
+        "name": "go_router",
+        "level": "Navigation",
+        "icon": "https://img.icons8.com/color/48/flutter.png"
+      },
+      {
+        "name": "Feature-First",
+        "level": "Architecture",
+        "icon": "https://img.icons8.com/fluency/48/flow-chart.png"
+      },
+      {
+        "name": "MVCR",
+        "level": "Architecture",
+        "icon": "https://img.icons8.com/fluency/48/flow-chart.png"
+      },
+      {
+        "name": "Material Design",
+        "level": "UI Design",
+        "icon": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/materialui/materialui-original.svg"
+      },
+      {
+        "name": "Firebase Auth",
+        "level": "Authentication",
+        "icon": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/firebase/firebase-original.svg"
+      },
+      {
+        "name": "Cloud Firestore",
+        "level": "Database",
+        "icon": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/firebase/firebase-original.svg"
+      },
+      {
+        "name": "Firebase Storage",
+        "level": "Cloud Storage",
+        "icon": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/firebase/firebase-original.svg"
+      },
+      {
+        "name": "Supabase",
+        "level": "Backend Service",
+        "icon": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/supabase/supabase-original.svg"
+      },
+      {
+        "name": "REST API",
+        "level": "Integration",
+        "icon": "https://img.icons8.com/fluency/48/api.png"
+      },
+      {
+        "name": "FL Chart",
+        "level": "Data Visualization",
+        "icon": "https://img.icons8.com/fluency/48/combo-chart.png"
+      }
+    ]
+  },
+  {
+    "title": "Software Quality Assurance",
+    "description": "Manual testing, test planning, UI automation, API validation, defect management, and automated test reporting.",
+    "icon": "https://img.icons8.com/fluency/48/test-tube.png",
+    "skills": [
+      {
+        "name": "Playwright",
+        "level": "UI Automation",
+        "icon": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/playwright/playwright-original.svg"
+      },
+      {
+        "name": "Selenium",
+        "level": "UI Automation",
+        "icon": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/selenium/selenium-original.svg"
+      },
+      {
+        "name": "TypeScript",
+        "level": "Automation Language",
+        "icon": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/typescript/typescript-original.svg"
+      },
+      {
+        "name": "JavaScript",
+        "level": "Automation Language",
+        "icon": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/javascript/javascript-original.svg"
+      },
+      {
+        "name": "Postman",
+        "level": "API Testing",
+        "icon": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/postman/postman-original.svg"
+      },
+      {
+        "name": "Newman CLI",
+        "level": "API Automation",
+        "icon": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/postman/postman-original.svg"
+      },
+      {
+        "name": "Jira",
+        "level": "Defect Tracking",
+        "icon": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/jira/jira-original.svg"
+      },
+      {
+        "name": "TestRail",
+        "level": "Test Management",
+        "icon": "https://img.icons8.com/fluency/48/task.png"
+      },
+      {
+        "name": "Allure Report",
+        "level": "Test Reporting",
+        "icon": "https://img.icons8.com/fluency/48/combo-chart.png"
+      },
+      {
+        "name": "Page Object Model",
+        "level": "Design Pattern",
+        "icon": "https://img.icons8.com/fluency/48/flow-chart.png"
+      },
+      {
+        "name": "Manual Testing",
+        "level": "QA Methodology",
+        "icon": "https://img.icons8.com/color/48/inspection.png"
+      },
+      {
+        "name": "Agile / Scrum",
+        "level": "Methodology",
+        "icon": "https://img.icons8.com/fluency/48/agile.png"
+      }
+    ]
+  },
+  {
+    "title": "Databases & Backend Services",
+    "description": "Relational and NoSQL databases, schema design, data modeling, transactions, and backend-as-a-service platforms.",
+    "icon": "https://img.icons8.com/fluency/48/database.png",
+    "skills": [
+      {
+        "name": "PostgreSQL",
+        "level": "Relational DB",
+        "icon": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/postgresql/postgresql-original.svg"
+      },
+      {
+        "name": "MySQL",
+        "level": "Relational DB",
+        "icon": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/mysql/mysql-original.svg"
+      },
+      {
+        "name": "SQLite",
+        "level": "Relational DB",
+        "icon": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/sqlite/sqlite-original.svg"
+      },
+      {
+        "name": "MongoDB",
+        "level": "NoSQL DB",
+        "icon": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/mongodb/mongodb-original.svg"
+      },
+      {
+        "name": "Firebase",
+        "level": "Backend Service",
+        "icon": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/firebase/firebase-original.svg"
+      },
+      {
+        "name": "Supabase",
+        "level": "Backend Service",
+        "icon": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/supabase/supabase-original.svg"
+      }
+    ]
+  },
+  {
+    "title": "Development Tools, Cloud & IoT",
+    "description": "Development environments, version control, containerization, cloud platforms, and hardware prototyping tools.",
+    "icon": "https://img.icons8.com/fluency/48/toolbox.png",
+    "skills": [
+      {
+        "name": "Git",
+        "level": "Version Control",
+        "icon": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/git/git-original.svg"
+      },
+      {
+        "name": "GitHub",
+        "level": "Code Hosting",
+        "icon": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/github/github-original.svg"
+      },
+      {
+        "name": "Linux",
+        "level": "Operating System",
+        "icon": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/linux/linux-original.svg"
+      },
+      {
+        "name": "Docker",
+        "level": "Containerization",
+        "icon": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/docker/docker-original.svg"
+      },
+      {
+        "name": "Jupyter",
+        "level": "Development Tool",
+        "icon": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/jupyter/jupyter-original.svg"
+      },
+      {
+        "name": "Google Colab",
+        "level": "Development Tool",
+        "icon": "https://img.icons8.com/color/48/google-colab.png"
+      },
+      {
+        "name": "VS Code",
+        "level": "IDE",
+        "icon": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/vscode/vscode-original.svg"
+      },
+      {
+        "name": "Android Studio",
+        "level": "IDE",
+        "icon": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/androidstudio/androidstudio-original.svg"
+      },
+      {
+        "name": "Arduino",
+        "level": "IoT Platform",
+        "icon": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/arduino/arduino-original.svg"
+      },
+      {
+        "name": "ESP32",
+        "level": "IoT Hardware",
+        "icon": "https://img.icons8.com/color/48/microcontroller.png"
+      },
+      {
+        "name": "AWS",
+        "level": "Cloud Platform",
+        "icon": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/amazonwebservices/amazonwebservices-original-wordmark.svg"
+      },
+      {
+        "name": "Google Cloud",
+        "level": "Cloud Platform",
+        "icon": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/googlecloud/googlecloud-original.svg"
+      },
+      {
+        "name": "Figma",
+        "level": "UI / UX Tool",
+        "icon": "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/figma/figma-original.svg"
+      }
+    ]
+  }
+]

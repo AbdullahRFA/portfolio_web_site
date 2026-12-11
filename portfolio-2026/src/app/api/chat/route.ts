@@ -7,6 +7,7 @@ import {
   type RetrievedPortfolioSource,
 } from "../../../lib/chat/gemini";
 import { createSupabaseAdminClient } from "../../../lib/supabaseServer";
+import skillsCatalog from "../../../data/skillsCatalog.json";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 30;
@@ -74,10 +75,22 @@ function serializeCatalogRow(row: Record<string, unknown>) {
 }
 
 async function loadCompleteCatalog(catalogType: Exclude<PortfolioCatalogType, "overview">) {
+  if (catalogType === "skill") {
+    return skillsCatalog.map((category) => ({
+      source_type: "skill",
+      title: category.title,
+      content: [
+        category.description,
+        `Skills: ${category.skills.map((skill) => `${skill.name} (${skill.level})`).join(", ")}`,
+      ].join("\n"),
+      source_path: "/#skills",
+      similarity: 1,
+    } satisfies RetrievedPortfolioSource));
+  }
+
   const adminClient = createSupabaseAdminClient();
   const queries = {
     project: () => adminClient.from("projects").select("id, title, description, category, tech_stack").order("created_at", { ascending: false }),
-    skill: () => adminClient.from("skills").select("id, title, description, skills").order("title"),
     certification: () => adminClient.from("certifications").select("id, title, description, issuer, issue_date, expire_date, platform, tags").order("title"),
     experience: () => adminClient.from("experiences").select("id, role, company, location, period, description, tags"),
     education: () => adminClient.from("education").select("id, institution, degree, date, description, cgpa, skills"),
@@ -95,9 +108,8 @@ async function loadCompleteCatalog(catalogType: Exclude<PortfolioCatalogType, "o
         : String(record.title ?? "Portfolio entry");
     const sourcePath = catalogType === "experience" || catalogType === "education"
       ? "/#about"
-      : catalogType === "skill" ? "/#skills"
-        : catalogType === "certification" ? "/#certifications"
-          : catalogType === "blog" ? "/#blog" : "/#projects";
+      : catalogType === "certification" ? "/#certifications"
+        : catalogType === "blog" ? "/#blog" : "/#projects";
     return {
       source_type: catalogType,
       title,
@@ -219,7 +231,10 @@ export async function POST(request: NextRequest) {
       }
       const answer = await generatePortfolioAnswer(question, sources, {
         includeEverySource: true,
-        maxOutputTokens: Math.min(3000, Math.max(700, sources.length * 100)),
+        catalogType: route.catalogType,
+        maxOutputTokens: route.catalogType === "skill"
+          ? 2400
+          : Math.min(3000, Math.max(700, sources.length * 100)),
       });
       const section = sources[0].source_path;
       return NextResponse.json({

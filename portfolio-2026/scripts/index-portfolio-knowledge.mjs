@@ -1,4 +1,5 @@
 import { createHash } from "node:crypto";
+import { readFile } from "node:fs/promises";
 import { createClient } from "@supabase/supabase-js";
 
 const GOOGLE_API_BASE = "https://generativelanguage.googleapis.com/v1beta/models";
@@ -75,14 +76,14 @@ async function fetchRows(table, columns) {
 }
 
 async function loadDocuments() {
-  const [projects, blogs, certifications, experiences, education, skills] = await Promise.all([
+  const [projects, blogs, certifications, experiences, education] = await Promise.all([
     fetchRows("projects", "id, title, description, long_description, category, tech_stack"),
     fetchRows("blogs", "slug, title, excerpt, content, category, date"),
     fetchRows("certifications", "id, title, description, issuer, issue_date, expire_date, platform, tags"),
     fetchRows("experiences", "id, role, company, location, period, description, tags"),
     fetchRows("education", "id, institution, degree, date, description, cgpa, skills"),
-    fetchRows("skills", "id, title, description, skills"),
   ]);
+  const skills = JSON.parse(await readFile(new URL("../src/data/skillsCatalog.json", import.meta.url), "utf8"));
 
   const documents = [
     ...projects.flatMap((row) => documentChunks("project", row.id, row.title, "/#projects", {
@@ -117,9 +118,9 @@ async function loadDocuments() {
       CGPA: row.cgpa,
       skills: row.skills,
     })),
-    ...skills.flatMap((row) => documentChunks("skill", row.id, row.title, "/#skills", {
+    ...skills.flatMap((row, index) => documentChunks("skill", String(index), row.title, "/#skills", {
       description: row.description,
-      technologies: row.skills,
+      technologies: row.skills.map((skill) => `${skill.name} (${skill.level})`),
     })),
     ...documentChunks("profile", "abdullah-nazmus-sakib", "Abdullah Nazmus Sakib", "/#about", {
       background: "Computer Science and Engineering graduate from Jahangirnagar University with a CGPA of 3.67 out of 4.00.",

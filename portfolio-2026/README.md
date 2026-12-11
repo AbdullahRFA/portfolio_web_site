@@ -43,7 +43,7 @@ The floating portfolio assistant routes reviewed FAQ questions locally in the br
    node --env-file=.env.local scripts/index-portfolio-knowledge.mjs
    ```
 
-4. Re-run the indexing command after public portfolio content changes so updated passages and removed records are reflected in search. The index includes project, blog, certification, experience, education, and admin-managed skill categories.
+4. Re-run the indexing command after public portfolio content changes so updated passages and removed records are reflected in search. The index includes project, blog, certification, experience, education, and the shared skill catalog used by the Skills section.
 
 The assistant uses `gemini-3.5-flash-lite` for answer generation and `gemini-embedding-001` for embeddings by default; both can be changed with `GEMINI_CHAT_MODEL` and `GEMINI_EMBEDDING_MODEL`. The free Gemini tier has usage limits and may use submitted prompts to improve Google's products. The widget discloses that non-FAQ questions are sent to Google and advises visitors not to include sensitive information. No conversation history is stored by the application.
 
