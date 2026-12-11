@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { matchOfflineFaq } from "../../../lib/chat/offlineFaq";
+import { isProjectCatalogQuestion, matchOfflineFaq } from "../../../lib/chat/offlineFaq";
 import {
   embedQuestion,
   generatePortfolioAnswer,
@@ -94,6 +94,50 @@ export async function POST(request: NextRequest) {
       { error: `Enter a question up to ${MAX_QUESTION_LENGTH} characters.` },
       { status: 400 },
     );
+  }
+
+  if (isProjectCatalogQuestion(question)) {
+    try {
+      const adminClient = createSupabaseAdminClient();
+      const { data: projects, error } = await adminClient
+        .from("projects")
+        .select("title, description, category")
+        .order("created_at", { ascending: false });
+
+      if (error) throw error;
+      if (!projects?.length) {
+        return NextResponse.json({
+          answer: "There are no projects published in the portfolio right now.",
+          kind: "catalog",
+          sources: [{ title: "Projects section", href: "/#projects" }],
+        });
+      }
+
+      const projectList = projects.map((project, index) => {
+        const title = typeof project.title === "string" ? project.title.trim() : "Untitled project";
+        const description = typeof project.description === "string"
+          ? project.description.replace(/\s+/g, " ").trim()
+          : "";
+        const summary = description.length > 180 ? `${description.slice(0, 177).trimEnd()}…` : description;
+        const category = typeof project.category === "string" ? project.category.trim() : "";
+        const detail = [category, summary].filter(Boolean).join(" · ");
+        return `${index + 1}. **${title}**${detail ? ` — ${detail}` : ""}`;
+      });
+
+      return NextResponse.json({
+        answer: `Here are all ${projects.length} projects currently published in the portfolio:\n\n${projectList.join("\n")}`,
+        kind: "catalog",
+        sources: [{ title: "Projects section", href: "/#projects" }],
+      });
+    } catch (error) {
+      console.error("Portfolio project catalog lookup failed", {
+        name: error instanceof Error ? error.name : "UnknownError",
+      });
+      return NextResponse.json(
+        { error: "The project list is temporarily unavailable. Please try again." },
+        { status: 503 },
+      );
+    }
   }
 
   const faq = matchOfflineFaq(question);

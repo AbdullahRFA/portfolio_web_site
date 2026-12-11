@@ -1,7 +1,7 @@
 "use client";
 
 import { FormEvent, useEffect, useRef, useState } from "react";
-import { matchOfflineFaq } from "../lib/chat/offlineFaq";
+import { isProjectCatalogQuestion, matchOfflineFaq } from "../lib/chat/offlineFaq";
 
 type ChatSource = { title: string; href: string };
 type ChatMessage = {
@@ -10,6 +10,58 @@ type ChatMessage = {
   text: string;
   sources?: ChatSource[];
 };
+
+function renderInline(text: string, sources: ChatSource[]) {
+  const tokens = text.split(/(\*\*[^*]+\*\*|`[^`]+`|\[\d+\])/g).filter(Boolean);
+  return tokens.map((token, index) => {
+    const citation = token.match(/^\[(\d+)\]$/);
+    if (citation) {
+      const source = sources[Number(citation[1]) - 1];
+      return source ? (
+        <a key={index} href={source.href} className="mx-0.5 inline-flex h-4 min-w-4 items-center justify-center rounded bg-cyan-400/10 px-1 align-middle text-[10px] font-semibold text-cyan-200 hover:bg-cyan-400/20" aria-label={`Source ${citation[1]}: ${source.title}`}>
+          {citation[1]}
+        </a>
+      ) : <span key={index} className="text-zinc-400">{token}</span>;
+    }
+    if (token.startsWith("**") && token.endsWith("**")) {
+      return <strong key={index} className="font-semibold text-zinc-50">{token.slice(2, -2)}</strong>;
+    }
+    if (token.startsWith("`") && token.endsWith("`")) {
+      return <code key={index} className="rounded bg-black/30 px-1 py-0.5 font-mono text-[0.9em] text-cyan-100">{token.slice(1, -1)}</code>;
+    }
+    return <span key={index}>{token}</span>;
+  });
+}
+
+function ChatAnswer({ text, sources }: { text: string; sources: ChatSource[] }) {
+  const normalizedText = text.replace(/\s+(?=\d+[.)]\s)/g, "\n");
+  const lines = normalizedText.split("\n").map((line) => line.trim()).filter(Boolean);
+
+  return (
+    <div className="space-y-2.5 text-[13px] leading-6 text-zinc-300">
+      {lines.map((line, index) => {
+        const numbered = line.match(/^(\d+)[.)]\s+(.*)$/);
+        const bullet = line.match(/^[-*]\s+(.*)$/);
+        const heading = line.match(/^#{1,3}\s+(.*)$/);
+        if (numbered) {
+          return (
+            <div key={index} className="flex gap-2.5 rounded-xl border border-zinc-800/80 bg-black/20 p-2.5">
+              <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-cyan-400/10 text-xs font-bold text-cyan-200">{numbered[1]}</span>
+              <p className="min-w-0 flex-1">{renderInline(numbered[2], sources)}</p>
+            </div>
+          );
+        }
+        if (bullet) {
+          return <div key={index} className="flex gap-2.5"><span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-cyan-300" /><p>{renderInline(bullet[1], sources)}</p></div>;
+        }
+        if (heading) {
+          return <h3 key={index} className="pt-1 text-sm font-semibold text-white">{renderInline(heading[1], sources)}</h3>;
+        }
+        return <p key={index}>{renderInline(line, sources)}</p>;
+      })}
+    </div>
+  );
+}
 
 type SpeechResultItem = { transcript: string };
 type SpeechResult = { 0: SpeechResultItem; length: number };
@@ -97,7 +149,8 @@ export default function PortfolioChat() {
     setVoiceError("");
     setMessages((current) => [...current, makeMessage("user", trimmedQuestion)]);
 
-    const faq = matchOfflineFaq(trimmedQuestion);
+    const isProjectCatalog = isProjectCatalogQuestion(trimmedQuestion);
+    const faq = isProjectCatalog ? null : matchOfflineFaq(trimmedQuestion);
     if (faq) {
       setMessages((current) => [
         ...current,
@@ -222,16 +275,19 @@ export default function PortfolioChat() {
           <div ref={listRef} className="min-h-0 flex-1 space-y-4 overflow-y-auto p-4" aria-live="polite" aria-relevant="additions text">
             {messages.map((message) => (
               <div key={message.id} className={`flex ${message.role === "user" ? "justify-end" : "justify-start"}`}>
-                <div className={`max-w-[88%] rounded-2xl px-3.5 py-3 ${message.role === "user" ? "rounded-br-md bg-gradient-to-r from-cyan-500 to-blue-600 text-white" : "rounded-bl-md border border-zinc-800 bg-zinc-900 text-zinc-200"}`}>
-                  <p className="whitespace-pre-wrap text-sm leading-relaxed">{message.text}</p>
+                <div className={`max-w-[92%] rounded-2xl px-3.5 py-3 ${message.role === "user" ? "rounded-br-md bg-gradient-to-r from-cyan-500 to-blue-600 text-sm leading-relaxed text-white" : "rounded-bl-md border border-zinc-800 bg-zinc-900 text-zinc-200"}`}>
+                  {message.role === "assistant" ? <ChatAnswer text={message.text} sources={message.sources ?? []} /> : <p className="whitespace-pre-wrap">{message.text}</p>}
                   {!!message.sources?.length && (
-                    <div className="mt-3 flex flex-wrap gap-2 border-t border-white/10 pt-2">
+                    <div className="mt-3 border-t border-white/10 pt-2.5">
+                      <p className="mb-1.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-zinc-500">Sources</p>
+                      <div className="flex flex-wrap gap-1.5">
                       {message.sources.map((source) => (
-                        <a key={`${source.href}-${source.title}`} href={source.href} className="inline-flex items-center gap-1 rounded-full border border-cyan-400/20 bg-cyan-400/5 px-2.5 py-1 text-[11px] font-medium text-cyan-200 hover:bg-cyan-400/10">
+                        <a key={`${source.href}-${source.title}`} href={source.href} className="inline-flex max-w-full items-center gap-1 rounded-lg border border-zinc-700 bg-zinc-950/70 px-2 py-1 text-[10px] font-medium text-cyan-200 transition-colors hover:border-cyan-400/40 hover:bg-cyan-400/5">
                           {source.title}
                           <span aria-hidden="true">↗</span>
                         </a>
                       ))}
+                      </div>
                     </div>
                   )}
                 </div>

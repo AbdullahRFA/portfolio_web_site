@@ -88,6 +88,16 @@ function normalizeQuestion(value: string) {
     .replace(/\s+/g, " ");
 }
 
+export function isProjectCatalogQuestion(question: string) {
+  const normalized = normalizeQuestion(question);
+  if (!/\bprojects?\b/.test(normalized)) return false;
+
+  return (
+    /\b(all|every|each|entire|complete|full|list|show|enumerate|name|names|give|provide)\b/.test(normalized) ||
+    /\b(what|which) projects?\b/.test(normalized)
+  );
+}
+
 export function matchOfflineFaq(question: string): OfflineFaq | null {
   const normalizedQuestion = normalizeQuestion(question);
   if (!normalizedQuestion) return null;
