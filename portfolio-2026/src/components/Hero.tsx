@@ -8,10 +8,16 @@ import Typed from "typed.js";
 import VisitorCounter from "./VisitorCounter";
 
 type ResumeOption = { id: string; display_name: string };
+const MIN_PREVIEW_ZOOM = 50;
+const MAX_PREVIEW_ZOOM = 150;
 
 const Hero = () => {
   const el = useRef<HTMLSpanElement>(null);
   const [isResumePickerOpen, setIsResumePickerOpen] = useState(false);
+  const [selectedResume, setSelectedResume] = useState<ResumeOption | null>(null);
+  const [isFullscreenPreview, setIsFullscreenPreview] = useState(false);
+  const [previewZoom, setPreviewZoom] = useState(100);
+  const [isPreviewLoading, setIsPreviewLoading] = useState(false);
   const [resumes, setResumes] = useState<ResumeOption[]>([]);
   const [isLoadingResumes, setIsLoadingResumes] = useState(false);
   const [resumeLoadError, setResumeLoadError] = useState("");
@@ -71,13 +77,40 @@ const Hero = () => {
     document.body.style.overflow = "hidden";
     const closeOnEscape = (event: KeyboardEvent) => {
       if (event.key === "Escape") setIsResumePickerOpen(false);
+      if (event.key.toLowerCase() === "f" && selectedResume) {
+        setIsFullscreenPreview((fullscreen) => !fullscreen);
+      }
+      if ((event.key === "+" || event.key === "=") && selectedResume) {
+        setPreviewZoom((zoom) => Math.min(MAX_PREVIEW_ZOOM, zoom + 10));
+      }
+      if (event.key === "-" && selectedResume) {
+        setPreviewZoom((zoom) => Math.max(MIN_PREVIEW_ZOOM, zoom - 10));
+      }
     };
     window.addEventListener("keydown", closeOnEscape);
     return () => {
       document.body.style.overflow = previousOverflow;
       window.removeEventListener("keydown", closeOnEscape);
     };
-  }, [isResumePickerOpen]);
+  }, [isResumePickerOpen, selectedResume]);
+
+  function closeResumePicker() {
+    setIsResumePickerOpen(false);
+    setSelectedResume(null);
+    setIsFullscreenPreview(false);
+  }
+
+  function openResumePreview(resume: ResumeOption) {
+    setSelectedResume(resume);
+    setPreviewZoom(100);
+    setIsPreviewLoading(true);
+  }
+
+  function backToResumeList() {
+    setSelectedResume(null);
+    setIsFullscreenPreview(false);
+    setIsPreviewLoading(false);
+  }
 
   const handleScroll = (
     e: React.MouseEvent<HTMLAnchorElement>,
@@ -465,7 +498,7 @@ const Hero = () => {
         <div
           className="fixed inset-0 z-[100] flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm"
           onMouseDown={(event) => {
-            if (event.target === event.currentTarget) setIsResumePickerOpen(false);
+            if (event.target === event.currentTarget) closeResumePicker();
           }}
         >
           <section
@@ -473,26 +506,106 @@ const Hero = () => {
             role="dialog"
             aria-modal="true"
             aria-labelledby="resume-picker-title"
-            className="w-full max-w-lg max-h-[min(80vh,36rem)] overflow-hidden rounded-2xl border border-zinc-700 bg-zinc-900 shadow-2xl"
+            className={`flex flex-col overflow-hidden rounded-2xl border shadow-2xl ${
+              selectedResume
+                ? isFullscreenPreview
+                  ? "h-[calc(100dvh-1rem)] w-[calc(100vw-1rem)] max-w-none border-zinc-200 bg-white"
+                  : "h-[min(88vh,64rem)] max-h-[90vh] w-full max-w-6xl border-zinc-200 bg-white"
+                : "max-h-[min(80vh,36rem)] w-full max-w-lg border-zinc-700 bg-zinc-900"
+            }`}
           >
-            <header className="flex items-start justify-between gap-4 border-b border-zinc-800 p-5 sm:p-6">
-              <div>
-                <h2 id="resume-picker-title" className="text-xl font-bold text-zinc-50">Choose a resume</h2>
-                <p className="mt-1 text-sm text-zinc-400">Select the version you want to download.</p>
+            <header className={`flex shrink-0 items-center justify-between gap-4 border-b p-4 sm:p-5 ${selectedResume ? "border-zinc-200 bg-white" : "border-zinc-800"}`}>
+              <div className="min-w-0">
+                <h2 id="resume-picker-title" className={`truncate text-lg font-bold sm:text-xl ${selectedResume ? "text-slate-900" : "text-zinc-50"}`}>
+                  {selectedResume?.display_name ?? "Choose a resume"}
+                </h2>
+                <p className={`mt-1 text-sm ${selectedResume ? "text-slate-500" : "text-zinc-400"}`}>
+                  {selectedResume ? "Preview your resume before downloading." : "Select the version you want to preview."}
+                </p>
               </div>
-              <button type="button" onClick={() => setIsResumePickerOpen(false)} aria-label="Close resume list" className="rounded-lg border border-zinc-700 px-3 py-1.5 text-zinc-300 hover:bg-zinc-800">✕</button>
+              <div className="flex shrink-0 items-center gap-2">
+                {selectedResume && (
+                  <>
+                    <button
+                      type="button"
+                      onClick={backToResumeList}
+                      className="inline-flex rounded-lg border border-zinc-300 px-2 py-2 text-sm text-slate-600 hover:bg-slate-100 sm:px-3"
+                    >
+                      <span className="sm:hidden">Back</span>
+                      <span className="hidden sm:inline">All resumes</span>
+                    </button>
+                    <a
+                      href={`/api/resumes/${selectedResume.id}/download`}
+                      className="inline-flex items-center gap-2 rounded-lg bg-cyan-500 px-3 py-2 text-sm font-semibold text-zinc-950 transition-colors hover:bg-cyan-400"
+                    >
+                      <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                        <path d="m7 10 5 5 5-5M12 15V3" />
+                      </svg>
+                      <span className="hidden sm:inline">Download</span>
+                    </a>
+                    <button
+                      type="button"
+                      onClick={() => setIsFullscreenPreview((fullscreen) => !fullscreen)}
+                      aria-label={isFullscreenPreview ? "Exit fullscreen preview" : "Open fullscreen preview"}
+                      title={isFullscreenPreview ? "Exit fullscreen" : "Fullscreen"}
+                      className="rounded-lg border border-zinc-300 p-2 text-slate-500 hover:bg-slate-100"
+                    >
+                      {isFullscreenPreview ? (
+                        <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M8 3v3a2 2 0 0 1-2 2H3m18 0h-3a2 2 0 0 1-2-2V3M3 16h3a2 2 0 0 1 2 2v3m13-5h-3a2 2 0 0 0-2 2v3" /></svg>
+                      ) : (
+                        <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3m13-5h3a2 2 0 0 1 2 2v3M3 16v3a2 2 0 0 0 2 2h3m13-5v3a2 2 0 0 1-2 2h-3" /></svg>
+                      )}
+                    </button>
+                  </>
+                )}
+                <button type="button" onClick={closeResumePicker} aria-label="Close resume preview" className={`rounded-lg border px-3 py-1.5 text-lg leading-6 ${selectedResume ? "border-zinc-300 text-slate-500 hover:bg-slate-100" : "border-zinc-700 text-zinc-300 hover:bg-zinc-800"}`}>✕</button>
+              </div>
             </header>
-            <div className="max-h-[calc(min(80vh,36rem)-5.5rem)] space-y-2 overflow-y-auto p-5 sm:p-6">
+            {selectedResume ? (
+              <>
+                <div className="relative min-h-0 flex-1 overflow-auto bg-zinc-200 p-3 sm:p-5">
+                  {isPreviewLoading && (
+                    <div className="absolute inset-0 z-10 flex items-center justify-center bg-zinc-100 text-sm text-zinc-600" role="status">
+                      Loading PDF preview…
+                    </div>
+                  )}
+                  <div
+                    className="bg-white shadow-lg"
+                    style={{ width: `${previewZoom}%`, height: `${previewZoom}%` }}
+                  >
+                    <iframe
+                      key={selectedResume.id}
+                      title={`PDF preview: ${selectedResume.display_name}`}
+                      src={`/api/resumes/${selectedResume.id}/preview`}
+                      onLoad={() => setIsPreviewLoading(false)}
+                      className="h-full w-full border-0 bg-white"
+                    />
+                  </div>
+                </div>
+                <footer className="flex shrink-0 flex-wrap items-center justify-between gap-3 border-t border-zinc-200 bg-zinc-50 px-4 py-3 text-zinc-700 sm:px-5">
+                  <div className="flex items-center gap-2">
+                    <button type="button" onClick={() => setPreviewZoom((zoom) => Math.max(MIN_PREVIEW_ZOOM, zoom - 10))} disabled={previewZoom <= MIN_PREVIEW_ZOOM} aria-label="Zoom out" className="rounded-lg border border-zinc-300 px-3 py-1.5 text-lg leading-5 disabled:opacity-40">−</button>
+                    <span className="min-w-14 text-center text-sm font-medium" aria-live="polite">{previewZoom}%</span>
+                    <button type="button" onClick={() => setPreviewZoom((zoom) => Math.min(MAX_PREVIEW_ZOOM, zoom + 10))} disabled={previewZoom >= MAX_PREVIEW_ZOOM} aria-label="Zoom in" className="rounded-lg border border-zinc-300 px-3 py-1.5 text-lg leading-5 disabled:opacity-40">+</button>
+                    <button type="button" onClick={() => setPreviewZoom(100)} className="ml-1 rounded-lg border border-zinc-300 px-3 py-2 text-sm">Reset</button>
+                  </div>
+                  <p className="text-xs text-zinc-500">Esc to close · +/− to zoom · F for fullscreen</p>
+                </footer>
+              </>
+            ) : (
+            <div className="max-h-[min(60vh,32rem)] space-y-2 overflow-y-auto p-5 sm:p-6">
               {isLoadingResumes && <p role="status" className="py-4 text-center text-sm text-zinc-400">Loading available resumes…</p>}
               {resumeLoadError && <p role="alert" className="rounded-xl bg-red-500/10 p-4 text-sm text-red-300">{resumeLoadError}</p>}
               {!isLoadingResumes && !resumeLoadError && resumes.length === 0 && (
                 <p className="py-4 text-center text-sm text-zinc-400">No resumes are available right now.</p>
               )}
               {resumes.map((resume) => (
-                <a
+                <button
                   key={resume.id}
-                  href={`/api/resumes/${resume.id}/download`}
-                  className="flex items-center justify-between gap-4 rounded-xl border border-zinc-800 bg-zinc-950/70 px-4 py-3.5 text-sm font-semibold text-zinc-100 transition-colors hover:border-cyan-500/50 hover:bg-zinc-800"
+                  type="button"
+                  onClick={() => openResumePreview(resume)}
+                  className="flex w-full items-center justify-between gap-4 rounded-xl border border-zinc-800 bg-zinc-950/70 px-4 py-3.5 text-left text-sm font-semibold text-zinc-100 transition-colors hover:border-cyan-500/50 hover:bg-zinc-800"
                 >
                   <span className="break-words">{resume.display_name}</span>
                   <svg className="h-4 w-4 shrink-0 text-cyan-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -500,9 +613,10 @@ const Hero = () => {
                     <path d="m8 11 4 4 4-4" />
                     <path d="M4 19h16" />
                   </svg>
-                </a>
+                </button>
               ))}
             </div>
+            )}
           </section>
         </div>
       ), document.body)}
