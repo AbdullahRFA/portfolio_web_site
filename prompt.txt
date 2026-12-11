@@ -1,0 +1,2 @@
+Create new branch for implementing RAG pipeline in my project:
+1.

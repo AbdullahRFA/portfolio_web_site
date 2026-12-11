@@ -197,13 +197,13 @@ const Hero = () => {
             className="flex flex-wrap items-center gap-4"
           >
             {/* Active Engineering Status Badge with Cyan Border Highlight */}
-            <div className="inline-flex items-center gap-2.5 px-4 py-2 rounded-full border border-cyan-500/30 bg-cyan-500/5 text-cyan-400 text-xs font-semibold tracking-wide shadow-[0_0_15px_rgba(6,182,212,0.15)]">
+            {/* <div className="inline-flex items-center gap-2.5 px-4 py-2 rounded-full border border-cyan-500/30 bg-cyan-500/5 text-cyan-400 text-xs font-semibold tracking-wide shadow-[0_0_15px_rgba(6,182,212,0.15)]">
               <span className="relative flex h-2 w-2">
                 <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-cyan-400 opacity-75"></span>
                 <span className="relative inline-flex rounded-full h-2 w-2 bg-cyan-500"></span>
               </span>{" "}
               Available for Software Engineering Internships
-            </div>
+            </div> */}
 
             {/* Live Visitor Counter Component */}
             <VisitorCounter />
