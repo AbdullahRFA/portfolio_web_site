@@ -33,17 +33,17 @@ Admins can manage the downloadable resume library at `/admin/resumes`. The publi
 
 ## Portfolio assistant and RAG setup
 
-The floating portfolio assistant answers reviewed FAQ questions locally in the browser, so those answers work without a Gemini key or network request. Other questions use semantic retrieval over public portfolio content and Gemini. Typed input is available in all browsers; voice dictation uses the browser's Web Speech Recognition API where supported and may require microphone permission and internet access.
+The floating portfolio assistant routes reviewed FAQ questions locally in the browser, so those answers work without a Gemini key or network request. General questions go to Gemini without portfolio data. Portfolio questions retrieve relevant public portfolio content and send it to Gemini; requests to list a complete category load that full catalog first. Typed input is available in all browsers; voice dictation uses the browser's Web Speech Recognition API where supported and may require microphone permission and internet access.
 
 1. Create a Gemini API key in [Google AI Studio](https://aistudio.google.com/api-keys). Add `GEMINI_API_KEY` to `.env.local` and the server environment for each deployment. Do not prefix it with `NEXT_PUBLIC_`.
-2. Apply `supabase/migrations/202612120001_portfolio_knowledge.sql` to the Supabase project. It creates the private `pgvector` knowledge table and a service-role-only similarity search function.
+2. Apply `supabase/migrations/202612120001_portfolio_knowledge.sql` and `supabase/migrations/202612130001_expand_portfolio_knowledge_search.sql` to the Supabase project. They create the private `pgvector` knowledge table and a service-role-only similarity search function with broader retrieval for portfolio questions.
 3. Build the first index from public projects, blogs, certifications, experience, education, and the profile summary:
 
    ```bash
    node --env-file=.env.local scripts/index-portfolio-knowledge.mjs
    ```
 
-4. Re-run the indexing command after public portfolio content changes so updated passages and removed records are reflected in search.
+4. Re-run the indexing command after public portfolio content changes so updated passages and removed records are reflected in search. The index includes project, blog, certification, experience, education, and admin-managed skill categories.
 
 The assistant uses `gemini-3.5-flash-lite` for answer generation and `gemini-embedding-001` for embeddings by default; both can be changed with `GEMINI_CHAT_MODEL` and `GEMINI_EMBEDDING_MODEL`. The free Gemini tier has usage limits and may use submitted prompts to improve Google's products. The widget discloses that non-FAQ questions are sent to Google and advises visitors not to include sensitive information. No conversation history is stored by the application.
 

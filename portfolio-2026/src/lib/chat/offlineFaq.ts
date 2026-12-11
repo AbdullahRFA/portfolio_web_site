@@ -88,14 +88,52 @@ function normalizeQuestion(value: string) {
     .replace(/\s+/g, " ");
 }
 
-export function isProjectCatalogQuestion(question: string) {
-  const normalized = normalizeQuestion(question);
-  if (!/\bprojects?\b/.test(normalized)) return false;
+export type PortfolioCatalogType = "project" | "skill" | "certification" | "experience" | "education" | "blog";
 
-  return (
+export function getPortfolioCatalogType(question: string): PortfolioCatalogType | null {
+  const normalized = normalizeQuestion(question);
+  const type: PortfolioCatalogType | null =
+    /\bprojects?\b/.test(normalized) ? "project" :
+    /\bskills?\b|\btechnologies\b|\btech stack\b/.test(normalized) ? "skill" :
+    /\bcertifications?\b|\bcertificates?\b/.test(normalized) ? "certification" :
+    /\bexperiences?\b|\bwork history\b/.test(normalized) ? "experience" :
+    /\beducation\b|\bdegrees?\b/.test(normalized) ? "education" :
+    /\bblogs?\b|\barticles?\b/.test(normalized) ? "blog" : null;
+  if (!type) return null;
+
+  const isCatalogRequest =
     /\b(all|every|each|entire|complete|full|list|show|enumerate|name|names|give|provide)\b/.test(normalized) ||
-    /\b(what|which) projects?\b/.test(normalized)
-  );
+    /\b(what|which) (are|were) (all |every |his |her |their |my |your |the )?(projects?|skills?|technologies|certifications?|certificates?|experiences?|education|degrees?|blogs?|articles?)\b/.test(normalized) ||
+    /\b(what|which) (projects?|skills?|technologies|certifications?|certificates?|experiences?|degrees?|blogs?|articles?) (does|do|did|has|have) (he|she|they|abdullah|sakib)\b/.test(normalized) ||
+    (/\bwhat (projects?|certifications?|certificates?|experiences?|degrees?|blogs?|articles?)\b/.test(normalized) && !/\b(best|recommend|learn|should i)\b/.test(normalized));
+
+  return isCatalogRequest ? type : null;
+}
+
+export type ChatRoute =
+  | { kind: "faq"; faq: OfflineFaq }
+  | { kind: "portfolio"; catalogType: PortfolioCatalogType | null }
+  | { kind: "general" };
+
+export function classifyChatQuestion(question: string): ChatRoute {
+  const normalized = normalizeQuestion(question);
+  const catalogType = getPortfolioCatalogType(question);
+  if (catalogType) return { kind: "portfolio", catalogType };
+
+  const hasOwnerContext = /\b(abdullah|sakib|his|her|their|my portfolio|your portfolio|this portfolio|portfolio owner)\b/.test(normalized);
+  const genericKnowledgeQuery = /\b(best|recommend|recommendation|define|definition|explain|teach me|how to learn|should i learn|what is|what are)\b/.test(normalized);
+  const requiresPortfolioData = /\b(projects?|skills?|technologies|tech stack|certifications?|certificates?|experience|education|resume|cv|availability|achievements?|work history|portfolio)\b/.test(normalized);
+  if (hasOwnerContext && requiresPortfolioData) return { kind: "portfolio", catalogType: null };
+
+  const faq = matchOfflineFaq(question);
+  if (faq && (!genericKnowledgeQuery || hasOwnerContext || faq.id === "contact")) {
+    return { kind: "faq", faq };
+  }
+
+  if (hasOwnerContext) return { kind: "portfolio", catalogType: null };
+  const hasPortfolioTopic = /\b(projects?|skills?|technologies|tech stack|certifications?|certificates?|experience|education|resume|cv|availability|achievements?|work history|portfolio)\b/.test(normalized);
+  if (hasPortfolioTopic && !genericKnowledgeQuery) return { kind: "portfolio", catalogType: null };
+  return { kind: "general" };
 }
 
 export function matchOfflineFaq(question: string): OfflineFaq | null {

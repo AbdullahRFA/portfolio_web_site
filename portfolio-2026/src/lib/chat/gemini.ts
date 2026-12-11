@@ -66,6 +66,7 @@ export type RetrievedPortfolioSource = {
 export async function generatePortfolioAnswer(
   question: string,
   sources: RetrievedPortfolioSource[],
+  options: { includeEverySource?: boolean; maxOutputTokens?: number } = {},
 ) {
   const { apiKey, chatModel } = getGeminiConfig();
   const context = sources
@@ -91,6 +92,10 @@ export async function generatePortfolioAnswer(
             "Format answers for a chat interface: start with a brief direct answer, then use short separate numbered or bulleted lines for multiple items.",
             "Use **bold** for project names or key labels, keep each list item on its own line, and avoid dense paragraphs or repeating the question.",
             "Refer to supporting sources with their bracket numbers, such as [1], placed beside the supported fact.",
+            ...(options.includeEverySource ? [
+              "The supplied passages are the complete requested catalog. Include every numbered passage exactly once in your answer; do not omit, combine, or invent entries.",
+              "Use a concise numbered list with one source item per line. Preserve each source title exactly.",
+            ] : []),
           ].join(" "),
         }],
       },
@@ -100,7 +105,7 @@ export async function generatePortfolioAnswer(
       }],
       generationConfig: {
         temperature: 0.2,
-        maxOutputTokens: 450,
+      maxOutputTokens: options.maxOutputTokens ?? 650,
       },
     }),
     signal: AbortSignal.timeout(20_000),
@@ -117,6 +122,40 @@ export async function generatePortfolioAnswer(
     .join("\n")
     .trim();
 
+  if (!answer) throw new Error("Gemini returned an empty answer.");
+  return answer;
+}
+
+export async function generateGeneralAnswer(question: string) {
+  const { apiKey, chatModel } = getGeminiConfig();
+  const response = await fetch(`${API_BASE}/${chatModel}:generateContent`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "x-goog-api-key": apiKey,
+    },
+    body: JSON.stringify({
+      systemInstruction: {
+        parts: [{
+          text: "You are a helpful general-purpose assistant inside a software portfolio chatbot. Answer general questions clearly, accurately, and professionally. Do not claim personal details about the portfolio owner; portfolio-specific questions are handled separately. If a question depends on current events or facts you cannot verify, say so briefly.",
+        }],
+      },
+      contents: [{ role: "user", parts: [{ text: question }] }],
+      generationConfig: { temperature: 0.3, maxOutputTokens: 500 },
+    }),
+    signal: AbortSignal.timeout(20_000),
+  });
+
+  if (!response.ok) {
+    console.error("Gemini general answer failed", { status: response.status });
+    throw new Error("The assistant could not answer right now.");
+  }
+
+  const data = await response.json();
+  const answer = data.candidates?.[0]?.content?.parts
+    ?.map((part: { text?: string }) => part.text || "")
+    .join("\n")
+    .trim();
   if (!answer) throw new Error("Gemini returned an empty answer.");
   return answer;
 }

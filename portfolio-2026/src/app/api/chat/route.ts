@@ -1,7 +1,8 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { isProjectCatalogQuestion, matchOfflineFaq } from "../../../lib/chat/offlineFaq";
+import { classifyChatQuestion, type PortfolioCatalogType } from "../../../lib/chat/offlineFaq";
 import {
   embedQuestion,
+  generateGeneralAnswer,
   generatePortfolioAnswer,
   type RetrievedPortfolioSource,
 } from "../../../lib/chat/gemini";
@@ -52,17 +53,59 @@ function groupSources(rows: RetrievedPortfolioSource[]) {
     const existing = grouped.get(key);
     if (existing) {
       const chunkCount = chunksPerSource.get(key) ?? 1;
-      if (chunkCount >= 2) continue;
+      if (chunkCount >= 3) continue;
       existing.content = `${existing.content}\n${row.content}`;
       chunksPerSource.set(key, chunkCount + 1);
       continue;
     }
-    if (grouped.size >= 4) break;
+    if (grouped.size >= 12) break;
     grouped.set(key, { ...row });
     chunksPerSource.set(key, 1);
   }
 
   return [...grouped.values()];
+}
+
+function serializeCatalogRow(row: Record<string, unknown>) {
+  return Object.entries(row)
+    .filter(([key, value]) => key !== "id" && value != null && value !== "")
+    .map(([key, value]) => `${key}: ${typeof value === "string" ? value : JSON.stringify(value)}`)
+    .join("\n");
+}
+
+async function loadCompleteCatalog(catalogType: PortfolioCatalogType) {
+  const adminClient = createSupabaseAdminClient();
+  const queries = {
+    project: () => adminClient.from("projects").select("id, title, description, category, tech_stack").order("created_at", { ascending: false }),
+    skill: () => adminClient.from("skills").select("id, title, description, skills").order("title"),
+    certification: () => adminClient.from("certifications").select("id, title, description, issuer, issue_date, expire_date, platform, tags").order("title"),
+    experience: () => adminClient.from("experiences").select("id, role, company, location, period, description, tags"),
+    education: () => adminClient.from("education").select("id, institution, degree, date, description, cgpa, skills"),
+    blog: () => adminClient.from("blogs").select("slug, title, excerpt, category, date"),
+  } as const;
+  const { data, error } = await queries[catalogType]();
+  if (error) throw error;
+
+  return (data ?? []).map((row) => {
+    const record = row as unknown as Record<string, unknown>;
+    const title = catalogType === "experience"
+      ? `${String(record.role ?? "Experience")} at ${String(record.company ?? "")}`.trim()
+      : catalogType === "education"
+        ? `${String(record.degree ?? "Education")} at ${String(record.institution ?? "")}`.trim()
+        : String(record.title ?? "Portfolio entry");
+    const sourcePath = catalogType === "experience" || catalogType === "education"
+      ? "/#about"
+      : catalogType === "skill" ? "/#skills"
+        : catalogType === "certification" ? "/#certifications"
+          : catalogType === "blog" ? "/#blog" : "/#projects";
+    return {
+      source_type: catalogType,
+      title,
+      content: serializeCatalogRow(record),
+      source_path: sourcePath,
+      similarity: 1,
+    } satisfies RetrievedPortfolioSource;
+  });
 }
 
 export async function POST(request: NextRequest) {
@@ -96,56 +139,12 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  if (isProjectCatalogQuestion(question)) {
-    try {
-      const adminClient = createSupabaseAdminClient();
-      const { data: projects, error } = await adminClient
-        .from("projects")
-        .select("title, description, category")
-        .order("created_at", { ascending: false });
-
-      if (error) throw error;
-      if (!projects?.length) {
-        return NextResponse.json({
-          answer: "There are no projects published in the portfolio right now.",
-          kind: "catalog",
-          sources: [{ title: "Projects section", href: "/#projects" }],
-        });
-      }
-
-      const projectList = projects.map((project, index) => {
-        const title = typeof project.title === "string" ? project.title.trim() : "Untitled project";
-        const description = typeof project.description === "string"
-          ? project.description.replace(/\s+/g, " ").trim()
-          : "";
-        const summary = description.length > 180 ? `${description.slice(0, 177).trimEnd()}…` : description;
-        const category = typeof project.category === "string" ? project.category.trim() : "";
-        const detail = [category, summary].filter(Boolean).join(" · ");
-        return `${index + 1}. **${title}**${detail ? ` — ${detail}` : ""}`;
-      });
-
-      return NextResponse.json({
-        answer: `Here are all ${projects.length} projects currently published in the portfolio:\n\n${projectList.join("\n")}`,
-        kind: "catalog",
-        sources: [{ title: "Projects section", href: "/#projects" }],
-      });
-    } catch (error) {
-      console.error("Portfolio project catalog lookup failed", {
-        name: error instanceof Error ? error.name : "UnknownError",
-      });
-      return NextResponse.json(
-        { error: "The project list is temporarily unavailable. Please try again." },
-        { status: 503 },
-      );
-    }
-  }
-
-  const faq = matchOfflineFaq(question);
-  if (faq) {
+  const route = classifyChatQuestion(question);
+  if (route.kind === "faq") {
     return NextResponse.json({
-      answer: faq.answer,
+      answer: route.faq.answer,
       kind: "faq",
-      sources: faq.href ? [{ title: faq.title, href: faq.href }] : [],
+      sources: route.faq.href ? [{ title: route.faq.title, href: route.faq.href }] : [],
     });
   }
 
@@ -157,12 +156,38 @@ export async function POST(request: NextRequest) {
   }
 
   try {
+    if (route.kind === "general") {
+      const answer = await generateGeneralAnswer(question);
+      return NextResponse.json({ answer, kind: "general", sources: [] });
+    }
+
+    if (route.catalogType) {
+      const sources = await loadCompleteCatalog(route.catalogType);
+      if (!sources.length) {
+        return NextResponse.json({
+          answer: `There is no ${route.catalogType} information published in the portfolio right now.`,
+          kind: "portfolio",
+          sources: [],
+        });
+      }
+      const answer = await generatePortfolioAnswer(question, sources, {
+        includeEverySource: true,
+        maxOutputTokens: Math.min(3000, Math.max(700, sources.length * 100)),
+      });
+      const section = sources[0].source_path;
+      return NextResponse.json({
+        answer,
+        kind: "portfolio",
+        sources: [{ title: "View portfolio section", href: section }],
+      });
+    }
+
     const embedding = await embedQuestion(question);
     const adminClient = createSupabaseAdminClient();
     const { data, error } = await adminClient.rpc("match_portfolio_knowledge", {
       query_embedding: embedding,
-      match_count: 8,
-      match_threshold: 0.32,
+      match_count: 32,
+      match_threshold: 0.3,
     });
 
     if (error) {

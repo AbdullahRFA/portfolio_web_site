@@ -1,7 +1,7 @@
 "use client";
 
 import { FormEvent, useEffect, useRef, useState } from "react";
-import { isProjectCatalogQuestion, matchOfflineFaq } from "../lib/chat/offlineFaq";
+import { classifyChatQuestion } from "../lib/chat/offlineFaq";
 
 type ChatSource = { title: string; href: string };
 type ChatMessage = {
@@ -149,9 +149,9 @@ export default function PortfolioChat() {
     setVoiceError("");
     setMessages((current) => [...current, makeMessage("user", trimmedQuestion)]);
 
-    const isProjectCatalog = isProjectCatalogQuestion(trimmedQuestion);
-    const faq = isProjectCatalog ? null : matchOfflineFaq(trimmedQuestion);
-    if (faq) {
+    const route = classifyChatQuestion(trimmedQuestion);
+    if (route.kind === "faq") {
+      const faq = route.faq;
       setMessages((current) => [
         ...current,
         makeMessage("assistant", faq.answer, faq.href ? [{ title: faq.title, href: faq.href }] : []),
@@ -162,7 +162,7 @@ export default function PortfolioChat() {
     if (!navigator.onLine) {
       setMessages((current) => [
         ...current,
-        makeMessage("assistant", "You’re offline, so I can only answer the built-in FAQs right now. Reconnect to search the portfolio knowledge base."),
+        makeMessage("assistant", "You’re offline, so I can only answer the built-in FAQs right now. Reconnect to ask other questions."),
       ]);
       return;
     }
@@ -355,7 +355,7 @@ export default function PortfolioChat() {
               </button>
             </form>
             <p className="mt-2 px-1 text-[10px] leading-relaxed text-zinc-500">
-              Non-FAQ questions are sent to Google Gemini with public portfolio passages. Google’s free tier may use prompts to improve its products; avoid sharing sensitive information. Voice dictation is handled by your browser and may need internet access.
+              Non-FAQ questions are sent to Google Gemini. Portfolio questions include relevant public portfolio passages; general questions do not. Google’s free tier may use prompts to improve its products, so avoid sharing sensitive information. Voice dictation is handled by your browser and may need internet access.
             </p>
           </div>
         </section>
