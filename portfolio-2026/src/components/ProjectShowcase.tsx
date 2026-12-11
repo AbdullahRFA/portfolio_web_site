@@ -194,9 +194,9 @@ export default function ProjectShowcase({ projects }: { projects: any[] }) {
 
               {/* Tech Stack Horizontal Pill System */}
               <div className="flex flex-wrap gap-1.5 pt-4 border-t border-zinc-800/60 group-hover:border-cyan-500/10 transition-colors duration-300">
-                {project.tech_stack?.map((tech: string) => (
+                {project.tech_stack?.map((tech: string, index: number) => (
                   <span
-                    key={tech}
+                    key={`${tech}-${index}`}
                     className="px-2.5 py-0.5 text-[10px] font-bold rounded-md bg-zinc-950 text-zinc-400 border border-zinc-800 group-hover:border-cyan-500/10 group-hover:text-zinc-300 transition-colors duration-300"
                   >
                     {tech}
@@ -296,9 +296,9 @@ export default function ProjectShowcase({ projects }: { projects: any[] }) {
                   </div>
 
                   <div className="flex flex-wrap gap-1.5 py-3 border-y border-zinc-800">
-                    {selectedProject.tech_stack?.map((tech: string) => (
+                    {selectedProject.tech_stack?.map((tech: string, index: number) => (
                       <span
-                        key={tech}
+                        key={`${tech}-${index}`}
                         className="px-2.5 py-1 text-xs font-bold rounded-md bg-zinc-950 text-zinc-300 border border-zinc-800"
                       >
                         {tech}
