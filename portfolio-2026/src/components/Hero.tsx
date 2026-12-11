@@ -2,6 +2,7 @@
 
 import { motion, Variants } from "framer-motion";
 import Image from "next/image";
+import { createPortal } from "react-dom";
 import React, { useEffect, useRef, useState } from "react";
 import Typed from "typed.js";
 import VisitorCounter from "./VisitorCounter";
@@ -460,7 +461,7 @@ const Hero = () => {
           </motion.div>
         </div>
       </div>
-      {isResumePickerOpen && (
+      {isResumePickerOpen && createPortal((
         <div
           className="fixed inset-0 z-[100] flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm"
           onMouseDown={(event) => {
@@ -472,7 +473,7 @@ const Hero = () => {
             role="dialog"
             aria-modal="true"
             aria-labelledby="resume-picker-title"
-            className="w-full max-w-lg overflow-hidden rounded-2xl border border-zinc-700 bg-zinc-900 shadow-2xl"
+            className="w-full max-w-lg max-h-[min(80vh,36rem)] overflow-hidden rounded-2xl border border-zinc-700 bg-zinc-900 shadow-2xl"
           >
             <header className="flex items-start justify-between gap-4 border-b border-zinc-800 p-5 sm:p-6">
               <div>
@@ -481,7 +482,7 @@ const Hero = () => {
               </div>
               <button type="button" onClick={() => setIsResumePickerOpen(false)} aria-label="Close resume list" className="rounded-lg border border-zinc-700 px-3 py-1.5 text-zinc-300 hover:bg-zinc-800">✕</button>
             </header>
-            <div className="max-h-[60vh] space-y-2 overflow-y-auto p-5 sm:p-6">
+            <div className="max-h-[calc(min(80vh,36rem)-5.5rem)] space-y-2 overflow-y-auto p-5 sm:p-6">
               {isLoadingResumes && <p role="status" className="py-4 text-center text-sm text-zinc-400">Loading available resumes…</p>}
               {resumeLoadError && <p role="alert" className="rounded-xl bg-red-500/10 p-4 text-sm text-red-300">{resumeLoadError}</p>}
               {!isLoadingResumes && !resumeLoadError && resumes.length === 0 && (
@@ -504,7 +505,7 @@ const Hero = () => {
             </div>
           </section>
         </div>
-      )}
+      ), document.body)}
     </section>
   );
 };

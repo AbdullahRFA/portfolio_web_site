@@ -51,7 +51,10 @@ export async function POST(request: Request) {
   const { data: uploadedObject, error: uploadError } = await adminClient.storage
     .from("resumes")
     .info(storagePath);
-  if (uploadError || uploadedObject.metadata?.mimetype !== "application/pdf") {
+  // Storage's info endpoint exposes the MIME type as `contentType`; the
+  // legacy `metadata.mimetype` field is not consistently populated.
+  const contentType = uploadedObject?.contentType ?? uploadedObject?.metadata?.mimetype;
+  if (uploadError || contentType?.toLowerCase() !== "application/pdf") {
     return NextResponse.json({ error: "The uploaded PDF could not be verified." }, { status: 400 });
   }
 
