@@ -2,23 +2,97 @@
 
 import { AnimatePresence, motion, Variants } from "framer-motion";
 import { useState } from "react";
-import { IProjectCaseStudy } from "../types/project";
 
-// Extended interface mapping the Supabase relational schema fields to avoid type validation errors
-interface SupabaseProjectCaseStudy extends IProjectCaseStudy {
+// Shape returned by Supabase and edited in the admin projects form.
+interface SupabaseProjectCaseStudy {
+  id: string | number;
+  title: string;
+  description: string;
+  category: string;
+  tech_stack?: string[] | string;
   image_url?: string;
   long_description?: string;
-  tech_stack?: string[];
   live_url?: string;
   github_url?: string;
   sort_order?: number;
 }
 
-export default function ProjectShowcase({ projects }: { projects: any[] }) {
+type ProjectFilter = "All" | "Web Architecture" | "Mobile Apps" | "AI/ML & IoT";
+
+const normalizeFilterValue = (value: unknown) =>
+  String(value ?? "")
+    .toLowerCase()
+    .replace(/&/g, " and ")
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim();
+
+const getTechStack = (value: unknown): string[] => {
+  if (Array.isArray(value)) {
+    return value.filter((tech): tech is string => typeof tech === "string");
+  }
+
+  if (typeof value !== "string" || !value.trim()) return [];
+
+  const trimmedValue = value.trim();
+  if (trimmedValue.startsWith("[")) {
+    try {
+      const parsedValue: unknown = JSON.parse(trimmedValue);
+      if (Array.isArray(parsedValue)) {
+        return parsedValue.filter((tech): tech is string => typeof tech === "string");
+      }
+    } catch {
+      // Fall back to the comma-separated format used by the admin form.
+    }
+  }
+
+  return trimmedValue.split(/[,\n]/).map((tech) => tech.trim()).filter(Boolean);
+};
+
+const MOBILE_TECHNOLOGIES = [
+  "flutter",
+  "dart",
+  "react native",
+  "expo",
+  "android",
+  "ios",
+  "kotlin",
+  "swift",
+  "ionic",
+  "capacitor",
+  "xamarin",
+];
+
+const AI_IOT_TECHNOLOGIES = [
+  "ai",
+  "ml",
+  "machine learning",
+  "deep learning",
+  "tensorflow",
+  "pytorch",
+  "keras",
+  "opencv",
+  "computer vision",
+  "nlp",
+  "llm",
+  "vector db",
+  "vectordb",
+  "xai",
+  "iot",
+  "esp32",
+  "nodemcu",
+  "arduino",
+];
+
+const hasMatchingTechnology = (techStack: string[], keywords: string[]) => {
+  const normalizedStack = techStack.map(normalizeFilterValue);
+  return normalizedStack.some((tech) =>
+    keywords.some((keyword) => ` ${tech} `.includes(` ${normalizeFilterValue(keyword)} `)),
+  );
+};
+
+export default function ProjectShowcase({ projects }: { projects: SupabaseProjectCaseStudy[] }) {
   // Configured filters tracking your verified portfolio disciplines
-  const [filter, setFilter] = useState<
-    "All" | "Web Architecture" | "Mobile Apps" | "AI/ML & IoT"
-  >("All");
+  const [filter, setFilter] = useState<ProjectFilter>("All");
   const [selectedProject, setSelectedProject] = useState<SupabaseProjectCaseStudy | null>(null);
   const [showAllProjects, setShowAllProjects] = useState(false);
 
@@ -32,23 +106,25 @@ export default function ProjectShowcase({ projects }: { projects: any[] }) {
   ] as const;
 
   // 1. Sort projects first to respect the admin sort_order settings
-  const sortedProjects = [...projects].sort((a: any, b: any) => (a.sort_order || 0) - (b.sort_order || 0));
+  const sortedProjects = [...projects].sort((a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0));
 
   // 2. Filter mapping matching database categories or fallback tags safely
   const filteredProjects = sortedProjects.filter((project) => {
     if (filter === "All") return true;
-    if (filter === "Web Architecture")
-      return (
-        project.category === "Frontend" ||
-        project.category === "Backend" ||
-        project.category === "Full-Stack"
-      );
-    if (filter === "Mobile Apps") return project.tech_stack?.includes("Flutter");
-    if (filter === "AI/ML & IoT")
-      return project.tech_stack?.some((tech: string) =>
-        ["VectorDB", "ESP32", "NodeMCU", "TensorFlow", "XAI"].includes(tech),
-      );
-    return true;
+    const category = normalizeFilterValue(project.category);
+    const techStack = getTechStack(project.tech_stack);
+
+    if (filter === "Web Architecture") {
+      return ["frontend", "backend", "full stack", "fullstack", "web architecture", "web development"].includes(category);
+    }
+
+    if (filter === "Mobile Apps") {
+      return ["mobile", "mobile app", "mobile apps", "mobile development"].includes(category) ||
+        hasMatchingTechnology(techStack, MOBILE_TECHNOLOGIES);
+    }
+
+    return ["ai ml and iot", "ai ml", "artificial intelligence", "machine learning", "iot"].includes(category) ||
+      hasMatchingTechnology(techStack, AI_IOT_TECHNOLOGIES);
   });
 
   const visibleProjects = showAllProjects
@@ -91,7 +167,7 @@ export default function ProjectShowcase({ projects }: { projects: any[] }) {
             Featured Projects
           </h2>
           <p className="text-zinc-400 max-w-xl text-sm mt-2 leading-relaxed">
-            A curated collection of production-ready applications, cross-platform mobile systems, and full-stack prototypes. Each project demonstrates a commitment to clean code patterns, optimized performance, and rigorous software quality assurance."
+            A curated collection of production-ready applications, cross-platform mobile systems, and full-stack prototypes. Each project demonstrates a commitment to clean code patterns, optimized performance, and rigorous software quality assurance.
           </p>
         </div>
 
@@ -194,7 +270,7 @@ export default function ProjectShowcase({ projects }: { projects: any[] }) {
 
               {/* Tech Stack Horizontal Pill System */}
               <div className="flex flex-wrap gap-1.5 pt-4 border-t border-zinc-800/60 group-hover:border-cyan-500/10 transition-colors duration-300">
-                {project.tech_stack?.map((tech: string, index: number) => (
+                {getTechStack(project.tech_stack).map((tech, index) => (
                   <span
                     key={`${tech}-${index}`}
                     className="px-2.5 py-0.5 text-[10px] font-bold rounded-md bg-zinc-950 text-zinc-400 border border-zinc-800 group-hover:border-cyan-500/10 group-hover:text-zinc-300 transition-colors duration-300"
@@ -296,7 +372,7 @@ export default function ProjectShowcase({ projects }: { projects: any[] }) {
                   </div>
 
                   <div className="flex flex-wrap gap-1.5 py-3 border-y border-zinc-800">
-                    {selectedProject.tech_stack?.map((tech: string, index: number) => (
+                    {getTechStack(selectedProject.tech_stack).map((tech, index) => (
                       <span
                         key={`${tech}-${index}`}
                         className="px-2.5 py-1 text-xs font-bold rounded-md bg-zinc-950 text-zinc-300 border border-zinc-800"
