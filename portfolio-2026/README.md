@@ -21,11 +21,11 @@ Open [http://localhost:3000](http://localhost:3000) with your browser to see the
 Admin sign-in uses Supabase Auth. There is no public registration page; the migration below also rejects direct public Supabase Auth sign-up requests.
 
 1. Copy `.env.example` to `.env.local` and set the Supabase project URL, publishable key, server-only secret key (or legacy service-role key), and `SUPER_ADMIN_EMAIL`. Never expose the server-only key in a `NEXT_PUBLIC_` variable.
-2. Apply `supabase/migrations/202612110001_disable_public_auth_signup.sql` to the Supabase project using the Supabase SQL editor or CLI.
+2. Apply all SQL files in `supabase/migrations` in order using the Supabase SQL editor or CLI. The second migration replaces the initial registration guard with one-time server-generated invite tokens, which allows Supabase Admin API account creation while rejecting public sign-ups.
 3. Run `node --env-file=.env.local scripts/bootstrap-super-admin.mjs` once. Save the temporary password printed by the script; the super admin will be required to change it on first sign-in.
 4. Sign in at `/admin/login`. The super admin can create additional accounts from **Admin Accounts**. Their email is their username, and the generated temporary password is shown once. Share it privately; the new user must change it after signing in.
 
-The application does not expose account registration. For defense in depth, also turn off **Allow new users to sign up** in Supabase Authentication settings. Provisioning accounts through the admin page requires the server-only Supabase key to be configured in every deployment environment.
+The application does not expose account registration. Also turn off **Allow new users to sign up** in Supabase Authentication settings for defense in depth. Provisioning accounts through the admin page requires the server-only Supabase key to be configured in every deployment environment.
 
 You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
 

@@ -86,15 +86,25 @@ export async function createAdminAccount(email: string) {
   }
 
   const temporaryPassword = randomBytes(24).toString("base64url");
+  const inviteToken = randomBytes(32).toString("base64url");
   const adminClient = createSupabaseAdminClient();
+  const { error: inviteError } = await adminClient
+    .from("admin_user_invites")
+    .insert({ email: normalizedEmail, invite_token: inviteToken });
+  if (inviteError) throw new Error(inviteError.message);
+
   const { data, error } = await adminClient.auth.admin.createUser({
     email: normalizedEmail,
     password: temporaryPassword,
     email_confirm: true,
     app_metadata: { role: "admin", must_change_password: true },
+    user_metadata: { _admin_invite_token: inviteToken },
   });
 
-  if (error) throw new Error(error.message);
+  if (error) {
+    await adminClient.from("admin_user_invites").delete().eq("email", normalizedEmail).eq("invite_token", inviteToken);
+    throw new Error(error.message);
+  }
   revalidatePath("/admin/users");
   return { email: data.user.email ?? normalizedEmail, temporaryPassword };
 }
