@@ -178,6 +178,187 @@ export async function createAdminAccount(email: string) {
   }
 }
 
+async function getAllAuthUsers(adminClient: ReturnType<typeof createSupabaseAdminClient>) {
+  const users = [];
+  const perPage = 1000;
+  for (let page = 1; ; page += 1) {
+    const { data, error } = await adminClient.auth.admin.listUsers({ page, perPage });
+    if (error) throw error;
+    users.push(...data.users);
+    if (data.users.length < perPage) return users;
+  }
+}
+
+export async function listAdminAccounts() {
+  let stage = "authorization";
+  try {
+    const currentAdmin = await requireAdmin();
+    if (currentAdmin.role !== "super_admin") {
+      return { success: false as const, error: "Only the super admin can manage accounts." };
+    }
+
+    stage = "service_client";
+    const adminClient = createSupabaseAdminClient();
+    stage = "user_list";
+    const users = await getAllAuthUsers(adminClient);
+    const accounts = users
+      .filter((user) => getAdminRole(user) !== null)
+      .map((user) => ({
+        id: user.id,
+        email: user.email ?? "",
+        role: getAdminRole(user)!,
+        createdAt: user.created_at,
+        lastSignInAt: user.last_sign_in_at ?? null,
+        isEmailConfirmed: Boolean(user.email_confirmed_at),
+        mustChangePassword: user.app_metadata?.must_change_password === true,
+      }))
+      .sort((left, right) => left.email.localeCompare(right.email));
+
+    return { success: true as const, accounts, currentUserId: currentAdmin.user.id };
+  } catch (error) {
+    const details = error instanceof Error ? { name: error.name } : { name: "UnknownError" };
+    console.error("Admin account list failed", { stage, ...details });
+    return {
+      success: false as const,
+      error: stage === "service_client"
+        ? "Account management is not configured. Set the server-only Supabase secret key."
+        : stage === "authorization"
+          ? "Your super-admin session is not authorized. Sign in again."
+          : "Could not load admin accounts. Check Supabase Auth and server logs.",
+    };
+  }
+}
+
+export async function updateAdminAccount(
+  userId: string,
+  email: string,
+  role: "admin" | "super_admin",
+  issueTemporaryPassword: boolean,
+) {
+  let stage = "authorization";
+  try {
+    const currentAdmin = await requireAdmin();
+    if (currentAdmin.role !== "super_admin") {
+      return { success: false as const, error: "Only the super admin can edit accounts." };
+    }
+    if (typeof userId !== "string" || userId === currentAdmin.user.id) {
+      return { success: false as const, error: "You cannot edit your own account here." };
+    }
+    const normalizedEmail = typeof email === "string" ? email.trim().toLowerCase() : "";
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail)) {
+      return { success: false as const, error: "Enter a valid email address." };
+    }
+    if (role !== "admin" && role !== "super_admin") {
+      return { success: false as const, error: "Choose a valid account role." };
+    }
+
+    stage = "service_client";
+    const adminClient = createSupabaseAdminClient();
+    stage = "user_list";
+    const users = await getAllAuthUsers(adminClient);
+    const targetUser = users.find((user) => user.id === userId);
+    if (!targetUser || !getAdminRole(targetUser)) {
+      return { success: false as const, error: "This admin account no longer exists." };
+    }
+
+    const targetIsSuperAdmin = getAdminRole(targetUser) === "super_admin";
+    if (targetIsSuperAdmin && role !== "super_admin") {
+      const superAdminCount = users.filter((user) => getAdminRole(user) === "super_admin").length;
+      if (superAdminCount <= 1) {
+        return { success: false as const, error: "You cannot remove the last super admin." };
+      }
+    }
+
+    const temporaryPassword = issueTemporaryPassword
+      ? randomBytes(24).toString("base64url")
+      : undefined;
+    stage = "update_user";
+    const { error } = await adminClient.auth.admin.updateUserById(userId, {
+      email: normalizedEmail,
+      email_confirm: true,
+      ...(temporaryPassword ? { password: temporaryPassword } : {}),
+      app_metadata: {
+        ...targetUser.app_metadata,
+        role,
+        ...(temporaryPassword ? { must_change_password: true } : {}),
+      },
+    });
+
+    if (error) {
+      console.error("Supabase rejected admin account update", { code: error.code, status: error.status });
+      return {
+        success: false as const,
+        error: error.code === "email_exists"
+          ? "Another account already uses this email address."
+          : "Supabase could not update this account. Check server logs.",
+      };
+    }
+
+    return { success: true as const, account: { id: userId, email: normalizedEmail, role, temporaryPassword } };
+  } catch (error) {
+    const details = error instanceof Error ? { name: error.name } : { name: "UnknownError" };
+    console.error("Admin account update failed", { stage, ...details });
+    return {
+      success: false as const,
+      error: stage === "service_client"
+        ? "Account management is not configured. Set the server-only Supabase secret key."
+        : stage === "authorization"
+          ? "Your super-admin session is not authorized. Sign in again."
+          : "Could not update this account. Please retry or check the server logs.",
+    };
+  }
+}
+
+export async function deleteAdminAccount(userId: string) {
+  let stage = "authorization";
+  try {
+    const currentAdmin = await requireAdmin();
+    if (currentAdmin.role !== "super_admin") {
+      return { success: false as const, error: "Only the super admin can delete accounts." };
+    }
+    if (typeof userId !== "string" || userId === currentAdmin.user.id) {
+      return { success: false as const, error: "You cannot delete your own account." };
+    }
+
+    stage = "service_client";
+    const adminClient = createSupabaseAdminClient();
+    stage = "user_list";
+    const users = await getAllAuthUsers(adminClient);
+    const targetUser = users.find((user) => user.id === userId);
+    const targetRole = targetUser ? getAdminRole(targetUser) : null;
+    if (!targetUser || !targetRole) {
+      return { success: false as const, error: "This admin account no longer exists." };
+    }
+
+    if (targetRole === "super_admin") {
+      const superAdminCount = users.filter((user) => getAdminRole(user) === "super_admin").length;
+      if (superAdminCount <= 1) {
+        return { success: false as const, error: "You cannot delete the last super admin." };
+      }
+    }
+
+    stage = "delete_user";
+    const { error } = await adminClient.auth.admin.deleteUser(userId, false);
+    if (error) {
+      console.error("Supabase rejected admin account deletion", { code: error.code, status: error.status });
+      return { success: false as const, error: "Supabase could not delete this account. Check server logs." };
+    }
+
+    return { success: true as const };
+  } catch (error) {
+    const details = error instanceof Error ? { name: error.name } : { name: "UnknownError" };
+    console.error("Admin account deletion failed", { stage, ...details });
+    return {
+      success: false as const,
+      error: stage === "service_client"
+        ? "Account management is not configured. Set the server-only Supabase secret key."
+        : stage === "authorization"
+          ? "Your super-admin session is not authorized. Sign in again."
+          : "Could not delete this account. Please retry or check the server logs.",
+    };
+  }
+}
+
 export async function changeAdminPassword(password: string) {
   if (typeof password !== "string" || password.length < 12) {
     return { success: false, error: "Use a password with at least 12 characters." };
