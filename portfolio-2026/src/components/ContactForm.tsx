@@ -154,6 +154,8 @@ const ContactForm = () => {
                   <input
                     id="email"
                     name="email"
+                    type="email"
+                    autoComplete="email"
                     value={formData.email}
                     onChange={handleChange}
                     required

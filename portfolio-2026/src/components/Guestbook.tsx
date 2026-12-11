@@ -9,36 +9,58 @@ const Guestbook = () => {
   const [formData, setFormData] = useState({ name: "", message: "" });
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [showAllEntries, setShowAllEntries] = useState(false);
+  const [submitFeedback, setSubmitFeedback] = useState<string | null>(null);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [isLoadingEntries, setIsLoadingEntries] = useState(true);
 
   const entriesPreviewLimit = 3;
   const characterLimit = 150;
 
   const loadEntries = async () => {
-    const { data } = await supabase
-      .from("guestbook")
-      .select("*")
-      .order("created_at", { ascending: false });
-    if (data) setEntries(data);
+    setIsLoadingEntries(true);
+    try {
+      const { data, error } = await supabase
+        .from("guestbook")
+        .select("*")
+        .order("created_at", { ascending: false });
+      if (error) throw error;
+      setEntries(data ?? []);
+      setLoadError(null);
+    } catch (error) {
+      console.error("Guestbook load failed:", error);
+      setLoadError("Guestbook entries could not be loaded. Please try again later.");
+    } finally {
+      setIsLoadingEntries(false);
+    }
   };
 
-  useEffect(() => { loadEntries(); }, []);
+  useEffect(() => { void loadEntries(); }, []);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!formData.name.trim() || !formData.message.trim()) return;
 
     setIsSubmitting(true);
-    await supabase.from("guestbook").insert([{ 
-      name: formData.name.trim(), 
-      message: formData.message.trim(), 
-      avatar: `https://api.dicebear.com/7.x/avataaars/svg?seed=${encodeURIComponent(formData.name.trim())}`,
-      date: new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }),
-      is_owner: false 
-    }]);
+    setSubmitFeedback(null);
+    try {
+      const { error } = await supabase.from("guestbook").insert([{
+        name: formData.name.trim(),
+        message: formData.message.trim(),
+        avatar: `https://api.dicebear.com/7.x/avataaars/svg?seed=${encodeURIComponent(formData.name.trim())}`,
+        date: new Date().toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }),
+        is_owner: false,
+      }]);
+      if (error) throw error;
 
-    setFormData({ name: "", message: "" });
-    await loadEntries();
-    setIsSubmitting(false);
+      setFormData({ name: "", message: "" });
+      setSubmitFeedback("Your guestbook entry was posted.");
+      await loadEntries();
+    } catch (error) {
+      console.error("Guestbook submission failed:", error);
+      setSubmitFeedback("Your entry could not be posted. Please try again.");
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   const visibleEntries = showAllEntries ? entries : entries.slice(0, entriesPreviewLimit);
@@ -61,6 +83,8 @@ const Guestbook = () => {
           <form onSubmit={handleSubmit} className="space-y-4">
             <input 
               required
+              aria-label="Your name"
+              disabled={isSubmitting}
               value={formData.name}
               onChange={(e) => setFormData({...formData, name: e.target.value})}
               placeholder="Your Name"
@@ -68,6 +92,8 @@ const Guestbook = () => {
             />
             <textarea
               required
+              aria-label="Guestbook message"
+              disabled={isSubmitting}
               value={formData.message}
               onChange={(e) => setFormData({...formData, message: e.target.value})}
               placeholder="Leave a message..."
@@ -75,6 +101,12 @@ const Guestbook = () => {
               rows={3}
               className="w-full bg-zinc-950 border border-zinc-800 rounded-xl p-3 text-sm text-zinc-100 focus:border-cyan-500 outline-none transition-all resize-none shadow-inner"
             />
+
+            {submitFeedback && (
+              <p role="status" aria-live="polite" className={`text-xs ${submitFeedback.startsWith("Your entry could not") ? "text-red-400" : "text-emerald-400"}`}>
+                {submitFeedback}
+              </p>
+            )}
             
             <div className="flex items-center justify-between pt-2">
                <div className="flex items-center gap-2 text-[10px] text-zinc-500 font-bold">
@@ -96,7 +128,12 @@ const Guestbook = () => {
         </div>
 
         {/* --- LOG WALL --- */}
-        <div className="lg:col-span-3 space-y-4 max-h-[440px] overflow-y-auto pr-2 custom-scrollbar">
+        <div className="lg:col-span-3 space-y-4 max-h-[440px] overflow-y-auto pr-2 custom-scrollbar" aria-live="polite">
+          {loadError && <p role="alert" className="rounded-xl border border-red-500/20 bg-red-500/5 p-4 text-sm text-red-300">{loadError}</p>}
+          {isLoadingEntries && <p className="text-sm text-zinc-500">Loading guestbook entries…</p>}
+          {!isLoadingEntries && !loadError && entries.length === 0 && (
+            <p className="text-sm text-zinc-500">No entries yet. Be the first to sign the guestbook.</p>
+          )}
           <AnimatePresence mode="popLayout">
             {visibleEntries.map((entry) => (
               <motion.div

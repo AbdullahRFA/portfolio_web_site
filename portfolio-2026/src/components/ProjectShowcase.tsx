@@ -1,7 +1,7 @@
 "use client"; // Required for click states, active filters, and modal handling
 
 import { AnimatePresence, motion, Variants } from "framer-motion";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 // Shape returned by Supabase and edited in the admin projects form.
 interface SupabaseProjectCaseStudy {
@@ -96,6 +96,22 @@ export default function ProjectShowcase({ projects }: { projects: SupabaseProjec
   const [selectedProject, setSelectedProject] = useState<SupabaseProjectCaseStudy | null>(null);
   const [showAllProjects, setShowAllProjects] = useState(false);
 
+  useEffect(() => {
+    if (!selectedProject) return;
+
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setSelectedProject(null);
+    };
+    window.addEventListener("keydown", handleKeyDown);
+
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [selectedProject]);
+
   const projectsToShow = 6;
 
   const categories = [
@@ -178,7 +194,10 @@ export default function ProjectShowcase({ projects }: { projects: SupabaseProjec
             return (
               <button
                 key={cat}
-                onClick={() => setFilter(cat)}
+                onClick={() => {
+                  setFilter(cat);
+                  setShowAllProjects(false);
+                }}
                 className={`relative px-4 py-2 text-xs font-bold rounded-xl transition-all duration-300 outline-none ${
                   isActive
                     ? "text-cyan-400 drop-shadow-[0_0_8px_rgba(34,211,238,0.5)]"
@@ -222,6 +241,15 @@ export default function ProjectShowcase({ projects }: { projects: SupabaseProjec
               }}
               key={project.id}
               onClick={() => setSelectedProject(project)}
+              onKeyDown={(event) => {
+                if (event.key === "Enter" || event.key === " ") {
+                  event.preventDefault();
+                  setSelectedProject(project);
+                }
+              }}
+              role="button"
+              tabIndex={0}
+              aria-haspopup="dialog"
               className="group relative p-6 rounded-2xl border border-zinc-800 bg-gradient-to-b from-zinc-900 to-zinc-950 shadow-xl hover:shadow-[0_0_30px_rgba(6,182,212,0.15)] hover:border-cyan-500/30 transition-all duration-300 cursor-pointer flex flex-col justify-between overflow-hidden"
             >
               {/* Dynamic Neon Corner Radial Glow Effect on Hover */}
@@ -319,6 +347,9 @@ export default function ProjectShowcase({ projects }: { projects: SupabaseProjec
             exit={{ opacity: 0 }}
             className="fixed inset-0 z-50 flex items-center justify-center p-4 md:p-8 bg-zinc-950/80 backdrop-blur-md overflow-y-auto"
             onClick={() => setSelectedProject(null)}
+            onKeyDown={(event) => {
+              if (event.key === "Escape") setSelectedProject(null);
+            }}
           >
             <motion.div
               initial={{ opacity: 0, y: 50, scale: 0.95 }}
@@ -327,6 +358,9 @@ export default function ProjectShowcase({ projects }: { projects: SupabaseProjec
               transition={{ type: "spring", duration: 0.45, ease: "easeOut" }}
               className="relative w-full max-w-3xl overflow-hidden rounded-3xl border border-zinc-800 bg-zinc-900 shadow-[0_0_50px_rgba(6,182,212,0.25)] z-50 my-auto"
               onClick={(e) => e.stopPropagation()}
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="project-modal-title"
             >
               <div className="absolute top-0 left-0 right-0 h-0.5 z-10 bg-gradient-to-r from-cyan-400 via-blue-500 to-fuchsia-500" />
 
@@ -366,7 +400,7 @@ export default function ProjectShowcase({ projects }: { projects: SupabaseProjec
                     <span className="text-[10px] font-black uppercase tracking-widest text-cyan-400 px-2.5 py-1 rounded-md bg-cyan-500/5 border border-cyan-500/20 shadow-[0_0_10px_rgba(6,182,212,0.1)]">
                       {selectedProject.category} Core Architecture
                     </span>
-                    <h3 className="text-3xl font-black text-zinc-50 tracking-tight mt-4 leading-tight">
+                    <h3 id="project-modal-title" className="text-3xl font-black text-zinc-50 tracking-tight mt-4 leading-tight">
                       {selectedProject.title}
                     </h3>
                   </div>

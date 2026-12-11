@@ -23,6 +23,22 @@ export default function BlogShowcase({ blogs }: { blogs: any[] }) {
     setIsMounted(true);
   }, []);
 
+  useEffect(() => {
+    if (!selectedPost) return;
+
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setSelectedPost(null);
+    };
+    window.addEventListener("keydown", handleKeyDown);
+
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [selectedPost]);
+
   // --- Sorting Logic ---
   // Sort the array based on the 'sort_order' field before filtering or slicing
   const sortedBlogs = [...blogs].sort((a: any, b: any) => (a.sort_order || 0) - (b.sort_order || 0));
@@ -108,7 +124,10 @@ export default function BlogShowcase({ blogs }: { blogs: any[] }) {
             return (
               <button
                 key={cat}
-                onClick={() => setActiveCategory(cat)}
+                onClick={() => {
+                  setActiveCategory(cat);
+                  setShowAllPosts(false);
+                }}
                 className={`relative px-4 py-2 text-xs font-bold rounded-xl transition-all duration-300 outline-none ${
                   isActive
                     ? "text-fuchsia-400 drop-shadow-[0_0_8px_rgba(232,121,249,0.5)]"
@@ -156,6 +175,15 @@ export default function BlogShowcase({ blogs }: { blogs: any[] }) {
                 }}
                 whileTap={{ scale: 0.99 }}
                 onClick={() => setSelectedPost(post)}
+                onKeyDown={(event) => {
+                  if (event.key === "Enter" || event.key === " ") {
+                    event.preventDefault();
+                    setSelectedPost(post);
+                  }
+                }}
+                role="button"
+                tabIndex={0}
+                aria-haspopup="dialog"
                 className="group relative flex flex-col md:flex-row gap-6 items-start md:items-center p-6 rounded-2xl border border-zinc-800 bg-gradient-to-b from-zinc-900 to-zinc-950 shadow-xl hover:shadow-[0_0_25px_rgba(232,121,249,0.05)] hover:border-fuchsia-500/20 transition-all duration-300 cursor-pointer overflow-hidden"
               >
                 <div className="absolute -top-12 -left-12 h-24 w-24 rounded-full bg-fuchsia-500/5 blur-xl opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none" />
@@ -237,6 +265,9 @@ export default function BlogShowcase({ blogs }: { blogs: any[] }) {
             exit="hidden"
             className="fixed inset-0 z-50 flex items-center justify-center p-4 md:p-8 bg-zinc-950/90 backdrop-blur-md overflow-y-auto"
             onClick={() => setSelectedPost(null)}
+            onKeyDown={(event) => {
+              if (event.key === "Escape") setSelectedPost(null);
+            }}
           >
             <motion.div
               variants={modalContentVariants}
@@ -245,6 +276,9 @@ export default function BlogShowcase({ blogs }: { blogs: any[] }) {
               exit="exit"
               onClick={(e) => e.stopPropagation()}
               className="relative w-full max-w-4xl rounded-4xl border border-zinc-800 bg-zinc-900 shadow-[0_0_60px_rgba(0,0,0,0.45)] overflow-hidden my-auto"
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="blog-modal-title"
             >
               <button
                 onClick={() => setSelectedPost(null)}
@@ -277,7 +311,7 @@ export default function BlogShowcase({ blogs }: { blogs: any[] }) {
                   <time>{selectedPost.date}</time>
                 </div>
                 
-                <h3 className="text-3xl md:text-4xl font-black text-zinc-50 tracking-tight leading-tight relative z-20">
+                <h3 id="blog-modal-title" className="text-3xl md:text-4xl font-black text-zinc-50 tracking-tight leading-tight relative z-20">
                   {selectedPost.title}
                 </h3>
                 

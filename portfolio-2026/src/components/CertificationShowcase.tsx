@@ -23,6 +23,22 @@ const CertificationShowcase = ({ certifications }: { certifications: any[] }) =>
     setIsMounted(true);
   }, []);
 
+  useEffect(() => {
+    if (!selectedCertification) return;
+
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setSelectedCertification(null);
+    };
+    window.addEventListener("keydown", handleKeyDown);
+
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [selectedCertification]);
+
   return (
     <section
       id="certifications"
@@ -63,6 +79,15 @@ const CertificationShowcase = ({ certifications }: { certifications: any[] }) =>
               whileHover={{ y: -8, scale: 1.01 }}
               transition={{ duration: 0.25, ease: "easeOut" }}
               onClick={() => setSelectedCertification(cert)}
+              onKeyDown={(event) => {
+                if (event.key === "Enter" || event.key === " ") {
+                  event.preventDefault();
+                  setSelectedCertification(cert);
+                }
+              }}
+              role="button"
+              tabIndex={0}
+              aria-haspopup="dialog"
               className="group cursor-pointer relative overflow-hidden rounded-3xl border border-zinc-800 bg-zinc-950/80 p-6 shadow-2xl transition-all duration-300 hover:border-cyan-500/30 flex flex-col"
             >
               <div className="absolute inset-x-0 top-0 h-1 bg-linear-to-r from-cyan-400 via-blue-500 to-fuchsia-500 z-10" />
@@ -138,12 +163,20 @@ const CertificationShowcase = ({ certifications }: { certifications: any[] }) =>
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4 overflow-y-auto"
+            onClick={() => setSelectedCertification(null)}
+            onKeyDown={(event) => {
+              if (event.key === "Escape") setSelectedCertification(null);
+            }}
           >
             <motion.div
               initial={{ scale: 0.95, opacity: 0, y: 20 }}
               animate={{ scale: 1, opacity: 1, y: 0 }}
               exit={{ scale: 0.95, opacity: 0, y: 20 }}
               className="relative w-full max-w-5xl overflow-hidden rounded-4xl border border-zinc-800 bg-zinc-950/95 shadow-[0_0_50px_rgba(0,0,0,0.6)] my-auto"
+              onClick={(event) => event.stopPropagation()}
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="certification-modal-title"
             >
               <button
                 onClick={() => setSelectedCertification(null)}
@@ -158,7 +191,7 @@ const CertificationShowcase = ({ certifications }: { certifications: any[] }) =>
                     <span className="text-xs font-bold uppercase tracking-widest text-cyan-400">
                       {selectedCertification.platform} Certification
                     </span>
-                    <h2 className="text-3xl font-black tracking-tight text-zinc-50">
+                    <h2 id="certification-modal-title" className="text-3xl font-black tracking-tight text-zinc-50">
                       {selectedCertification.title}
                     </h2>
                     <p className="text-sm text-zinc-400 leading-relaxed">{selectedCertification.description}</p>

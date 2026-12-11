@@ -127,7 +127,7 @@ const Navbar = () => {
         </div>
 
         {/* Desktop Navigation Links with Sliding Pill Overlays */}
-        <div className="hidden md:flex items-center gap-6">
+        <div className="hidden xl:flex items-center gap-6">
           <div className="flex items-center gap-1.5 bg-zinc-900/60 p-1 rounded-xl border border-zinc-850">
             {navLinks.map((link) => {
               const linkId = link.href.replace("#", "");
@@ -181,8 +181,10 @@ const Navbar = () => {
         <button
           onClick={() => setIsOpen(!isOpen)}
           type="button"
-          className="p-2 md:hidden text-zinc-400 hover:text-cyan-400 border border-transparent hover:border-zinc-800 rounded-xl transition-all"
+          className="p-2 xl:hidden text-zinc-400 hover:text-cyan-400 border border-transparent hover:border-zinc-800 rounded-xl transition-all"
           aria-label="Toggle navigation menu"
+          aria-expanded={isOpen}
+          aria-controls="mobile-navigation"
         >
           <svg
             className="h-5 w-5"
@@ -210,7 +212,7 @@ const Navbar = () => {
 
       {/* Mobile Menu Dropdown Tray with Cyberpunk Design */}
       {isOpen && (
-        <div className="md:hidden border-b border-zinc-900 bg-zinc-950/95 backdrop-blur-lg px-6 py-5 space-y-3 flex flex-col transition-all shadow-2xl relative">
+        <div id="mobile-navigation" className="xl:hidden border-b border-zinc-900 bg-zinc-950/95 backdrop-blur-lg px-6 py-5 space-y-3 flex flex-col transition-all shadow-2xl relative">
           <div className="absolute top-0 left-0 right-0 h-px bg-linear-to-r from-cyan-500 via-blue-500 to-fuchsia-500" />
           {navLinks.map((link) => {
             const linkId = link.href.replace("#", "");

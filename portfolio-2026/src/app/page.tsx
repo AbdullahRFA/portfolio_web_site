@@ -33,14 +33,14 @@ export default async function Home() {
   return (
     <div className="min-h-screen bg-zinc-950 text-zinc-50">
       
-      <main className="max-w-6xl mx-auto px-6 pb-20 space-y-2">
+      <main className="mx-auto max-w-6xl overflow-x-clip px-6 pb-20 space-y-2">
         
         <div id="home" className="scroll-mt-24">
           <Hero />
         </div>
 
         {/* Passing live Supabase data to AboutSection */}
-        <div id="about" className="scroll-mt-20">
+        <div className="scroll-mt-20">
           <AboutSection 
             experiences={experiences || []} 
             education={education || []} 
@@ -55,19 +55,19 @@ export default async function Home() {
           <SkillsBento />
         </div>
 
-        <div id="certifications" className="scroll-mt-20">
+        <div className="scroll-mt-20">
           <CertificationShowcase certifications={certs || []} />
         </div>
 
-        <div id="blog" className="scroll-mt-20">
+        <div className="scroll-mt-20">
           <BlogShowcase blogs={blogs || []} />
         </div>
 
-        <div id="guestbook" className="scroll-mt-20">
+        <div className="scroll-mt-20">
           <Guestbook />
         </div>
 
-        <div id="contact" className="scroll-mt-20">
+        <div className="scroll-mt-20">
           <ContactForm />
         </div>
 
