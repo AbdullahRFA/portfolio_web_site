@@ -1,2 +1,2 @@
-Create new branch for implementing RAG pipeline in my project:
-1.
+make the query flow like this:
+when user make a query then the query 

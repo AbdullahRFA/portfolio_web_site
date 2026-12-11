@@ -1,0 +1,9 @@
+{
+  "dependencies": {
+    "framer-motion": "^15.0.2",
+    "typed.js": "^3.0.0"
+  },
+  "devDependencies": {
+    "@types/typed.js": "^2.0.0"
+  }
+}
