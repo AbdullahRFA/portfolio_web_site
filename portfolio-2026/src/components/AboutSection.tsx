@@ -62,25 +62,100 @@ export default function AboutSection({ experiences = [], education = [] }: About
             <h2 className="text-4xl font-black tracking-tight mt-1 text-zinc-50">About Me</h2>
           </div>
 
-          <motion.div
-            variants={parentStaggerVariants}
-            whileHover={{ y: -2, scale: 1.002, transition: { duration: 0.25, ease: "easeOut" } }}
-            className="group relative p-6 rounded-2xl border border-zinc-800 bg-linear-to-b from-zinc-900 to-zinc-950 shadow-2xl hover:shadow-[0_0_30px_rgba(6,182,212,0.1)] hover:border-cyan-500/20 transition-all duration-300 overflow-hidden"
-          >
-            <div className="absolute -bottom-12 -right-12 h-24 w-24 rounded-full bg-cyan-500/5 blur-xl opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none" />
+          
+<motion.div
+  variants={parentStaggerVariants}
+  whileHover={{
+    y: -2,
+    scale: 1.002,
+    transition: { duration: 0.25, ease: "easeOut" },
+  }}
+  className="group relative p-6 rounded-2xl border border-zinc-800 bg-linear-to-b from-zinc-900 to-zinc-950 shadow-2xl hover:shadow-[0_0_30px_rgba(6,182,212,0.1)] hover:border-cyan-500/20 transition-all duration-300 overflow-hidden"
+>
+  <div className="absolute -bottom-12 -right-12 h-24 w-24 rounded-full bg-cyan-500/5 blur-xl opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none" />
 
-            <motion.p variants={textItemVariants} className="text-zinc-400 text-sm leading-relaxed mb-4 font-normal">
-              Hello! I&apos;m <span className="font-bold text-zinc-100 group-hover:text-cyan-400 transition-colors duration-200">Abdullah Nazmus Sakib</span>, a final-year Computer Science & Engineering undergraduate at <span className="text-cyan-400 font-semibold drop-shadow-[0_0_8px_rgba(34,211,238,0.2)]">Jahangirnagar University</span>. I build robust full-stack solutions, complex algorithmic platforms, and cross-platform mobile apps.
-            </motion.p>
+  <motion.p
+    variants={textItemVariants}
+    className="text-zinc-400 text-sm leading-relaxed mb-4 font-normal"
+  >
+    Hello! I&apos;m{" "}
+    <span className="font-bold text-zinc-100 group-hover:text-cyan-400 transition-colors duration-200">
+      Abdullah Nazmus Sakib
+    </span>
+    , a Computer Science & Engineering graduate from{" "}
+    <span className="text-cyan-400 font-semibold drop-shadow-[0_0_8px_rgba(34,211,238,0.2)]">
+      Jahangirnagar University (CGPA: 3.67/4.00)
+    </span>
+    . I&apos;m passionate about engineering practical software solutions,
+    combining strong foundations in Data Structures & Algorithms,
+    software architecture, and problem-solving with hands-on development
+    experience.
+  </motion.p>
 
-            <motion.p variants={textItemVariants} className="text-zinc-400 text-sm leading-relaxed mb-4 font-normal">
-              My engineering approach maps across multiple disciplines: crafting pre-rendered modular interfaces in <span className="font-semibold text-zinc-200">Next.js & TypeScript</span>, structuring bulletproof API schemas using <span className="font-semibold text-zinc-200">MERN & Django</span>, and writing end-to-end automated software testing configurations.
-            </motion.p>
+  <motion.p
+    variants={textItemVariants}
+    className="text-zinc-400 text-sm leading-relaxed mb-4 font-normal"
+  >
+    My engineering experience spans multiple domains — building scalable
+    full-stack applications with{" "}
+    <span className="font-semibold text-zinc-200">
+      Next.js, React, TypeScript, Node.js, and Django
+    </span>
+    ; developing cross-platform mobile applications using{" "}
+    <span className="font-semibold text-zinc-200">
+      Flutter, Dart, Riverpod, and Firebase
+    </span>
+    ; and designing robust backend architectures, RESTful APIs, and
+    database-driven systems.
+  </motion.p>
 
-            <motion.p variants={textItemVariants} className="text-zinc-400 text-sm leading-relaxed font-normal">
-              Currently expanding my horizons into <span className="font-bold bg-linear-to-r from-cyan-400 via-blue-400 to-fuchsia-400 bg-clip-text text-transparent drop-shadow-[0_0_12px_rgba(6,182,212,0.15)]">AI, Large Language Models (LLMs), and IoT systems</span>, aiming to translate intense academic compute principles directly into secure, human-centric production environments.
-            </motion.p>
-          </motion.div>
+  <motion.p
+    variants={textItemVariants}
+    className="text-zinc-400 text-sm leading-relaxed mb-4 font-normal"
+  >
+    Beyond conventional software development, I&apos;m actively exploring{" "}
+    <span className="font-bold bg-linear-to-r from-cyan-400 via-blue-400 to-fuchsia-400 bg-clip-text text-transparent">
+      Artificial Intelligence, Machine Learning, and LLM Engineering
+    </span>
+    . My experience includes Classical ML, Deep Learning, Computer Vision
+    (CNNs & YOLO), NLP, Transformers, LangChain, Retrieval-Augmented
+    Generation (RAG), and Multi-Agent Systems using CrewAI and AutoGen.
+    I also work with FastAPI and Docker to develop and deploy AI-powered
+    applications.
+  </motion.p>
+
+  <motion.p
+    variants={textItemVariants}
+    className="text-zinc-400 text-sm leading-relaxed mb-4 font-normal"
+  >
+    I also have hands-on experience in{" "}
+    <span className="font-semibold text-zinc-200">
+      Software Quality Assurance (SQA)
+    </span>
+    , covering manual testing, Agile/Scrum methodologies, API testing,
+    and end-to-end test automation using Playwright, Selenium WebDriver,
+    Postman, and the Page Object Model (POM).
+  </motion.p>
+
+  <motion.p
+    variants={textItemVariants}
+    className="text-zinc-400 text-sm leading-relaxed font-normal"
+  >
+    As an{" "}
+    <span className="font-semibold text-cyan-400">
+      ITEE Fundamental IT Engineer (FE) Full Passer
+    </span>
+    {" "}and someone who has solved{" "}
+    <span className="font-bold text-zinc-100">
+      1,000+ competitive programming problems
+    </span>
+    , I continuously challenge myself to learn, experiment, and build
+    meaningful technology. I&apos;m passionate about turning complex
+    engineering concepts into secure, scalable, and human-centric
+    solutions.
+  </motion.p>
+</motion.div>
+
 
           {/* <motion.div
             variants={textItemVariants}
