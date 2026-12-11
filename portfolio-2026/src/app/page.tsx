@@ -7,6 +7,7 @@ import ContactForm from "../components/ContactForm";
 import Guestbook from "../components/Guestbook";
 import Hero from "../components/Hero";
 import ProjectShowcase from "../components/ProjectShowcase";
+import PortfolioChat from "../components/PortfolioChat";
 import SkillsBento from "../components/SkillsBento";
 import Link from "next/link";
 
@@ -91,6 +92,7 @@ export default async function Home() {
           </p>
         </footer>
       </main>
+      <PortfolioChat />
     </div>
   );
 }
