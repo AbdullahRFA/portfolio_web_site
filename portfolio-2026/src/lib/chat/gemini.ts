@@ -1,4 +1,5 @@
 import "server-only";
+import skillsCatalog from "../../data/skillsCatalog.json";
 
 const API_BASE = "https://generativelanguage.googleapis.com/v1beta/models";
 const DEFAULT_EMBEDDING_MODEL = "gemini-embedding-001";
@@ -136,6 +137,9 @@ export async function generatePortfolioAnswer(
 
 export async function generateGeneralAnswer(question: string) {
   const { apiKey, chatModel } = getGeminiConfig();
+  const skillContext = skillsCatalog
+    .map((category) => `${category.title}: ${category.skills.map((skill) => skill.name).join(", ")}`)
+    .join("\n");
   const response = await fetch(`${API_BASE}/${chatModel}:generateContent`, {
     method: "POST",
     headers: {
@@ -145,7 +149,13 @@ export async function generateGeneralAnswer(question: string) {
     body: JSON.stringify({
       systemInstruction: {
         parts: [{
-          text: "You are a helpful general-purpose assistant inside a software portfolio chatbot. Answer general questions clearly, accurately, and professionally. Do not claim personal details about the portfolio owner; portfolio-specific questions are handled separately. If a question depends on current events or facts you cannot verify, say so briefly.",
+          text: [
+            "You are the assistant on Abdullah Nazmus Sakib's personal portfolio website. Keep every response focused on Abdullah, his work, and the visitor's connection to his profile.",
+            "Use the provided owner context. If a general question is relevant to his listed skills or work, answer it briefly and connect the explanation to those known facts.",
+            "If a question is unrelated to Abdullah or this portfolio, politely explain that this assistant focuses on his profile and invite the visitor to ask about his skills, projects, education, experience, or certifications.",
+            "Never invent personal details, project results, or qualifications. If a question depends on current facts you cannot verify, say so briefly.",
+            `Owner context: Abdullah Nazmus Sakib is a Computer Science and Engineering graduate from Jahangirnagar University. His portfolio covers full-stack and mobile development, AI/ML and LLM engineering, and software quality assurance.\n${skillContext}`,
+          ].join(" "),
         }],
       },
       contents: [{ role: "user", parts: [{ text: question }] }],

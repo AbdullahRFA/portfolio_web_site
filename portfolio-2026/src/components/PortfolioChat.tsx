@@ -355,7 +355,7 @@ export default function PortfolioChat() {
               </button>
             </form>
             <p className="mt-2 px-1 text-[10px] leading-relaxed text-zinc-500">
-              Non-FAQ questions are sent to Google Gemini. Portfolio questions include relevant public portfolio passages; general questions do not. Google’s free tier may use prompts to improve its products, so avoid sharing sensitive information. Voice dictation is handled by your browser and may need internet access.
+              Non-FAQ questions are sent to Google Gemini. Portfolio questions include relevant public portfolio passages; general questions include a brief owner profile and skills context. Google’s free tier may use prompts to improve its products, so avoid sharing sensitive information. Voice dictation is handled by your browser and may need internet access.
             </p>
           </div>
         </section>
