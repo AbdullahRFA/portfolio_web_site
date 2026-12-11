@@ -149,7 +149,7 @@ const SkillsBento = () => {
         </p>
       </div>
 
-      <div className="columns-1 md:columns-2 xl:columns-3 gap-6 space-y-6 relative">
+      <div className="relative grid grid-cols-1 items-start gap-6 md:grid-cols-2 xl:grid-cols-3">
         <AnimatePresence mode="popLayout">
           {displayedCategories.map((category, index) => (
             <motion.div
@@ -172,7 +172,7 @@ const SkillsBento = () => {
                 transition: { duration: 0.25, ease: "easeOut" },
               }}
               whileTap={{ scale: 0.99 }}
-              className="p-6 rounded-3xl border border-zinc-800 bg-zinc-950/40 backdrop-blur-md flex flex-col transition-all duration-300 shadow-xl hover:shadow-[0_0_25px_rgba(232,121,249,0.08)] hover:border-fuchsia-500/20 group overflow-hidden relative break-inside-avoid"
+              className="relative flex flex-col overflow-hidden rounded-3xl border border-zinc-800 bg-zinc-950/40 p-6 shadow-xl backdrop-blur-md transition-all duration-300 hover:border-fuchsia-500/20 hover:shadow-[0_0_25px_rgba(232,121,249,0.08)] group"
             >
               {/* Subtle Hover Spotlight */}
               <div className="absolute -top-12 -right-12 h-24 w-24 rounded-full bg-fuchsia-500/5 blur-xl opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none" />
