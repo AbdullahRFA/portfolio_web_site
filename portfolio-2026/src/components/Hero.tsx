@@ -2,12 +2,18 @@
 
 import { motion, Variants } from "framer-motion";
 import Image from "next/image";
-import React, { useEffect, useRef } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import Typed from "typed.js";
 import VisitorCounter from "./VisitorCounter";
 
+type ResumeOption = { id: string; display_name: string };
+
 const Hero = () => {
   const el = useRef<HTMLSpanElement>(null);
+  const [isResumePickerOpen, setIsResumePickerOpen] = useState(false);
+  const [resumes, setResumes] = useState<ResumeOption[]>([]);
+  const [isLoadingResumes, setIsLoadingResumes] = useState(false);
+  const [resumeLoadError, setResumeLoadError] = useState("");
 
   // Initialize the typing animation cycle matching your competencies
   useEffect(() => {
@@ -33,11 +39,44 @@ const Hero = () => {
     };
   }, []);
 
-  const resumeUrl =
-    "https://github.com/AbdullahRFA/certs-and-awards/blob/main/Abdullah_Resume/Abdullah_Resume.pdf";
-  const resumeDownloadUrl = resumeUrl
-    .replace("https://github.com/", "https://raw.githubusercontent.com/")
-    .replace("/blob/", "/");
+  useEffect(() => {
+    if (!isResumePickerOpen) return;
+    let isCurrent = true;
+
+    const loadResumes = async () => {
+      setIsLoadingResumes(true);
+      setResumeLoadError("");
+      try {
+        const response = await fetch("/api/resumes", { cache: "no-store" });
+        if (!response.ok) throw new Error("Could not load available resumes.");
+        const data = await response.json();
+        if (isCurrent) setResumes(data.resumes ?? []);
+      } catch {
+        if (isCurrent) setResumeLoadError("Resumes are temporarily unavailable. Please try again.");
+      } finally {
+        if (isCurrent) setIsLoadingResumes(false);
+      }
+    };
+
+    void loadResumes();
+    return () => {
+      isCurrent = false;
+    };
+  }, [isResumePickerOpen]);
+
+  useEffect(() => {
+    if (!isResumePickerOpen) return;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setIsResumePickerOpen(false);
+    };
+    window.addEventListener("keydown", closeOnEscape);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener("keydown", closeOnEscape);
+    };
+  }, [isResumePickerOpen]);
 
   const handleScroll = (
     e: React.MouseEvent<HTMLAnchorElement>,
@@ -80,27 +119,6 @@ const Hero = () => {
       },
     },
   });
-
-  const downloadResume = async () => {
-    try {
-      const response = await fetch(resumeDownloadUrl);
-      if (!response.ok) {
-        throw new Error(`Download failed with status ${response.status}`);
-      }
-      const blob = await response.blob();
-      const downloadLink = document.createElement("a");
-      const objectUrl = URL.createObjectURL(blob);
-      downloadLink.href = objectUrl;
-      downloadLink.download = "Abdullah_Nazmus_Sakib_Resume.pdf";
-      document.body.appendChild(downloadLink);
-      downloadLink.click();
-      downloadLink.remove();
-      URL.revokeObjectURL(objectUrl);
-    } catch (error) {
-      console.error("Resume download failed:", error);
-      window.open(resumeUrl, "_blank", "noopener,noreferrer");
-    }
-  };
 
   const rollingSkills = [
     "React.js",
@@ -328,7 +346,10 @@ const Hero = () => {
 
             <button
               type="button"
-              onClick={downloadResume}
+              onClick={() => setIsResumePickerOpen(true)}
+              aria-haspopup="dialog"
+              aria-expanded={isResumePickerOpen}
+              aria-controls="resume-picker-dialog"
               className="inline-flex items-center justify-center px-7 py-3.5 rounded-xl text-sm font-bold text-zinc-50 bg-zinc-900 border border-zinc-800 hover:bg-zinc-800 hover:border-cyan-500/40 hover:text-cyan-200 transition-all duration-300 shadow-[0_0_25px_rgba(15,23,42,0.25)] w-full sm:w-auto gap-2"
             >
               Download Resume
@@ -439,6 +460,51 @@ const Hero = () => {
           </motion.div>
         </div>
       </div>
+      {isResumePickerOpen && (
+        <div
+          className="fixed inset-0 z-[100] flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm"
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget) setIsResumePickerOpen(false);
+          }}
+        >
+          <section
+            id="resume-picker-dialog"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="resume-picker-title"
+            className="w-full max-w-lg overflow-hidden rounded-2xl border border-zinc-700 bg-zinc-900 shadow-2xl"
+          >
+            <header className="flex items-start justify-between gap-4 border-b border-zinc-800 p-5 sm:p-6">
+              <div>
+                <h2 id="resume-picker-title" className="text-xl font-bold text-zinc-50">Choose a resume</h2>
+                <p className="mt-1 text-sm text-zinc-400">Select the version you want to download.</p>
+              </div>
+              <button type="button" onClick={() => setIsResumePickerOpen(false)} aria-label="Close resume list" className="rounded-lg border border-zinc-700 px-3 py-1.5 text-zinc-300 hover:bg-zinc-800">✕</button>
+            </header>
+            <div className="max-h-[60vh] space-y-2 overflow-y-auto p-5 sm:p-6">
+              {isLoadingResumes && <p role="status" className="py-4 text-center text-sm text-zinc-400">Loading available resumes…</p>}
+              {resumeLoadError && <p role="alert" className="rounded-xl bg-red-500/10 p-4 text-sm text-red-300">{resumeLoadError}</p>}
+              {!isLoadingResumes && !resumeLoadError && resumes.length === 0 && (
+                <p className="py-4 text-center text-sm text-zinc-400">No resumes are available right now.</p>
+              )}
+              {resumes.map((resume) => (
+                <a
+                  key={resume.id}
+                  href={`/api/resumes/${resume.id}/download`}
+                  className="flex items-center justify-between gap-4 rounded-xl border border-zinc-800 bg-zinc-950/70 px-4 py-3.5 text-sm font-semibold text-zinc-100 transition-colors hover:border-cyan-500/50 hover:bg-zinc-800"
+                >
+                  <span className="break-words">{resume.display_name}</span>
+                  <svg className="h-4 w-4 shrink-0 text-cyan-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <path d="M12 3v12" />
+                    <path d="m8 11 4 4 4-4" />
+                    <path d="M4 19h16" />
+                  </svg>
+                </a>
+              ))}
+            </div>
+          </section>
+        </div>
+      )}
     </section>
   );
 };

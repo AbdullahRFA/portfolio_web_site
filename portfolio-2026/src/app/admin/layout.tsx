@@ -22,6 +22,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     { name: "Certifications", path: "/admin/certifications" },
     { name: "Guestbook", path: "/admin/guestbook" },
     { name: "Messages", path: "/admin/messages" },
+    { name: "Resume Library", path: "/admin/resumes" },
     { name: "Admin Accounts", path: "/admin/users" },
     { name: "Change Password", path: "/admin/change-password" },
   ];
