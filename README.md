@@ -1,292 +1,474 @@
-# 🌌 Abdullah Nazmus-Sakib | Cyberpunk Engineering Portfolio & Core Terminal Dashboard
+<div align="center">
 
-A high-fidelity, cyberpunk-themed engineering portfolio and production-ready content management system. Engineered to showcase full-stack technical capability, interactive case studies, and automated pipeline integration.
+# Abdullah Nazmus-Sakib — Engineering Portfolio
 
----
+**A cyberpunk-inspired, content-managed portfolio with an AI assistant, built with Next.js, Supabase and Google Gemini.**
 
-## 📖 Overview
+<p>
+  <img src="https://img.shields.io/badge/Next.js-16-000000?style=for-the-badge&logo=nextdotjs" alt="Next.js 16" />
+  <img src="https://img.shields.io/badge/React-19-149ECA?style=for-the-badge&logo=react&logoColor=white" alt="React 19" />
+  <img src="https://img.shields.io/badge/TypeScript-5-3178C6?style=for-the-badge&logo=typescript&logoColor=white" alt="TypeScript 5" />
+  <img src="https://img.shields.io/badge/Supabase-PostgreSQL-3FCF8E?style=for-the-badge&logo=supabase&logoColor=white" alt="Supabase" />
+  <img src="https://img.shields.io/badge/Tailwind_CSS-4-06B6D4?style=for-the-badge&logo=tailwindcss&logoColor=white" alt="Tailwind CSS 4" />
+  <img src="https://img.shields.io/badge/Google_Gemini-RAG-8E75B2?style=for-the-badge&logo=googlegemini&logoColor=white" alt="Google Gemini RAG" />
+</p>
 
-### What the Project Does
+[Live Site](https://portfolio-web-site-tau-three.vercel.app/) ·
+[Features](#features) ·
+[Architecture](#architecture) ·
+[Getting Started](#getting-started)
 
-This project serves as an immersive digital workspace and terminal dashboard. It dynamically serves showcase elements including engineering projects, an interactive skills array, live publications, an open guestbook ledger, and a direct communication tunnel. It features an authenticated administrative control panel allowing real-time modification of the site's database rows without requiring raw table access or redeployments.
-
-### Why It Was Built
-
-Traditional static portfolios quickly become stale and require manual code changes or redeployments to update content. This system was built to combine high-performance, edge-rendered frontend micro-interactions with a decoupled, fully autonomous serverless database system. It demonstrates a practical application of Next.js 16 app routers, parallel asynchronous database fetching, secure server actions, and third-party communication layers.
-
-### Main Objectives
-
-* **Real-Time Rendering:** Bypass standard static compilation states using `force-dynamic` parameters to guarantee fresh database retrievals on every unique request.
-* **Operational Control:** Centralize data entry through a secure administrative interface authenticated via HTTP-only web states.
-* **Architectural Fluidity:** Orchestrate hardware-accelerated micro-animations using masonry layouts and spring-stiffness physics vectors.
-
----
-
-## ✨ Features
-
-* **⚡ Parallel Data Execution Pipeline:** Leverages `Promise.all` directly inside asynchronous Server Components to resolve projects, blogs, credentials, and work history records simultaneously, minimizing cumulative layout shift and server turnaround latency.
-* **🏗️ Masonry Technical Bento Toolkit:** An interactive capability board displaying development tooling, software quality assurance frameworks, and engineering languages, configured to pack cards cleanly using responsive CSS masonry columns.
-* **🎛️ Multipurpose Showcase Matrix:** Provides localized filtering across frontend, distributed systems, mobile frameworks, and hardware architectures using integrated state trackers and layout animations.
-* **🔒 Secure Administrative Interface:** Includes protected control panels allowing full entry insertion, mutation, and destruction across all structural data sections.
-* **✉️ Dual-Route Communication Pipeline:** Accepts data via a client validation layer, records entries permanently to transactional storage tables, and uses server-side runners to route alerts directly to an external mailbox using the Resend API protocol.
+</div>
 
 ---
 
-## 🏗️ System Architecture
+## Table of Contents
 
-The project leverages a serverless architecture designed for rapid edge rendering, stateless verification, and event-driven automation.
+- [Abdullah Nazmus-Sakib — Engineering Portfolio](#abdullah-nazmus-sakib--engineering-portfolio)
+  - [Table of Contents](#table-of-contents)
+  - [Overview](#overview)
+  - [Features](#features)
+    - [Public site](#public-site)
+    - [Admin dashboard](#admin-dashboard)
+    - [AI assistant](#ai-assistant)
+  - [Screenshots](#screenshots)
+    - [Home](#home)
+  - [Technology Stack](#technology-stack)
+  - [Architecture](#architecture)
+  - [Getting Started](#getting-started)
+    - [Prerequisites](#prerequisites)
+    - [Installation](#installation)
+    - [Scripts](#scripts)
+  - [Environment Variables](#environment-variables)
+  - [Supabase Setup](#supabase-setup)
+    - [1. Base schema](#1-base-schema)
+    - [2. Migrations](#2-migrations)
+    - [3. Authentication](#3-authentication)
+  - [Admin Account Setup](#admin-account-setup)
+  - [AI Assistant](#ai-assistant-1)
+    - [Setup](#setup)
+    - [Question routing](#question-routing)
+  - [Project Structure](#project-structure)
+  - [API Reference](#api-reference)
+    - [Example: contact submission](#example-contact-submission)
+  - [Testing and Quality Checks](#testing-and-quality-checks)
+  - [Security and Privacy](#security-and-privacy)
+  - [Deployment](#deployment)
+  - [Roadmap](#roadmap)
+  - [Contributing](#contributing)
+  - [Author](#author)
+  - [License](#license)
 
+## Overview
+
+This repository contains Abdullah Nazmus-Sakib's personal engineering portfolio and its administration dashboard.
+
+Projects, experience, education, certifications, blog posts and resumes are stored in Supabase and managed through a protected dashboard, so routine updates need no code changes or redeployment. An assistant powered by Google Gemini and Retrieval-Augmented Generation (RAG) answers visitors' questions about the portfolio.
+
+The application lives in the [`portfolio-2026/`](portfolio-2026) directory.
+
+## Features
+
+### Public site
+
+- Responsive single-page layout with Framer Motion animations
+- Project showcase with category filters, detail views, and repository and demo links
+- Technical skills grid driven by a shared JSON catalog
+- Experience and education timeline, certifications and technical blog
+- Guestbook and visitor counter
+- Contact form with server-side validation and optional email notifications
+- Resume picker with PDF preview and download
+
+### Admin dashboard
+
+| Module         | Operations                                      |
+| -------------- | ----------------------------------------------- |
+| Home Page      | Manage introduction, roles and primary links    |
+| Projects       | Create, update and delete                       |
+| Experience     | Create, update and delete                       |
+| Education      | Create, update and delete                       |
+| Blogs          | Create, edit and delete articles                |
+| Certifications | Manage certification records                    |
+| Skills         | Manage skill records                            |
+| Guestbook      | Moderate entries                                |
+| Messages       | Review contact submissions                      |
+| Resume Library | Upload, rename, replace and delete PDFs         |
+| Admin Accounts | Create and manage accounts (super admin only)   |
+| Security       | Password change and recovery                    |
+
+Authentication uses Supabase Auth. There is no public registration: a super admin provisions each account with a temporary password that must be changed at first sign-in.
+
+> **Note:** The public hero section and skills grid do not currently read from the database. Hero text is defined in `src/components/Hero.tsx`, and skills come from `src/data/skillsCatalog.json`. Changes made in the **Home Page** and **Skills** admin modules are stored but do not appear on the public site.
+
+### AI assistant
+
+- Instant answers to common questions through a local FAQ matcher
+- Gemini responses for general questions
+- Semantic search over portfolio content using `pgvector`
+- Full-category retrieval for questions such as "list all projects"
+- Source links alongside portfolio answers
+- Voice input and spoken replies in supported browsers
+
+## Screenshots
+
+### Home
+
+![Home page](portfolio-2026/public/Screenshots/Screenshot%202026-06-20%20at%209.37.53%E2%80%AFAM.png)
+
+| About | Projects |
+| :---: | :------: |
+| ![About section](portfolio-2026/public/Screenshots/Screenshot%202026-06-20%20at%205.43.58%E2%80%AFPM.png) | ![Projects section](portfolio-2026/public/Screenshots/Screenshot%202026-06-20%20at%205.44.27%E2%80%AFPM.png) |
+
+| Technical Skills | Certifications |
+| :--------------: | :------------: |
+| ![Skills section](portfolio-2026/public/Screenshots/Screenshot%202026-06-20%20at%205.44.52%E2%80%AFPM.png) | ![Certifications section](portfolio-2026/public/Screenshots/Screenshot%202026-06-20%20at%205.45.16%E2%80%AFPM.png) |
+
+| Blog | Guestbook and Contact |
+| :--: | :-------------------: |
+| ![Blog section](portfolio-2026/public/Screenshots/Screenshot%202026-06-20%20at%205.45.36%E2%80%AFPM.png) | ![Guestbook and contact sections](portfolio-2026/public/Screenshots/Screenshot%202026-06-20%20at%205.46.14%E2%80%AFPM.png) |
+
+## Technology Stack
+
+| Area           | Technology                                           |
+| -------------- | ---------------------------------------------------- |
+| Framework      | Next.js 16 (App Router), React 19                    |
+| Language       | TypeScript 5                                         |
+| Styling        | Tailwind CSS 4, Framer Motion                        |
+| Backend        | Server Actions, Route Handlers                       |
+| Database       | Supabase PostgreSQL with `pgvector`                  |
+| Authentication | Supabase Auth, `@supabase/ssr`                       |
+| Storage        | Supabase Storage                                     |
+| AI             | Gemini (`gemini-3.5-flash-lite` by default)          |
+| Embeddings     | `gemini-embedding-001` (768 dimensions)              |
+| Email          | Resend                                               |
+| Voice          | Web Speech Recognition and Speech Synthesis APIs     |
+| Hosting        | Vercel                                               |
+
+## Architecture
+
+```mermaid
+flowchart TB
+    Visitor["Visitor browser"]
+
+    subgraph Client["Client"]
+        UI["Portfolio UI"]
+        Chat["Chat interface"]
+        FAQ["Local FAQ matcher"]
+        Speech["Browser speech APIs"]
+    end
+
+    subgraph Server["Next.js server"]
+        Proxy["Admin route protection (proxy.ts)"]
+        Pages["Server Components"]
+        Actions["Server Actions"]
+        API["Route Handlers"]
+    end
+
+    subgraph Supabase["Supabase"]
+        Auth["Auth"]
+        DB[("PostgreSQL")]
+        Vector[("pgvector index")]
+        Storage["Private resume storage"]
+    end
+
+    Gemini["Google Gemini API"]
+    Resend["Resend"]
+
+    Visitor --> UI
+    Visitor --> Chat
+    Chat --> FAQ
+    Chat --> Speech
+    Chat --> API
+    UI --> Pages
+    UI --> Actions
+    UI --> API
+    Proxy --> Auth
+    Pages --> DB
+    Actions --> Auth
+    Actions --> DB
+    API --> DB
+    API --> Vector
+    API --> Storage
+    API --> Gemini
+    API --> Resend
 ```
-┌────────────────────────────────────────────────────────┐
-│                    Client Browser                      │
-└───────────────────────────┬────────────────────────────┘
-                            │
-               HTTPS / Server Actions / API Requests
-                            │
-                            ▼
-┌────────────────────────────────────────────────────────┐
-│                   Next.js 16 Engine                    │
-│      ┌────────────────────────┬──────────────────────┐ │
-│      │     Server Actions     │     Route Handlers   │ │
-│      │    (adminCrud.ts)      │    (/api/contact)    │ │
-│      └───────────┬────────────┴───────────┬──────────┘ │
-└──────────────────┼────────────────────────┼────────────┘
-                   │                        │
-       PostgreSQL Transaction      Resend REST Dispatch
-                   │                        │
-                   ▼                        ▼
-┌───────────────────────────────┐ ┌──────────────────────┐
-│       Supabase Database       │ │   Resend SMTP Edge   │
-└───────────────────────────────┘ └──────────────────────┘
 
-```
+The landing page is a Server Component that loads projects, blogs, certifications, experience and education concurrently with `Promise.all`.
 
-### Component Tiers
-
-* **Frontend Interface:** Rendered using React and Next.js utilizing Tailwind CSS configurations for thematic styling and Framer Motion spring modules for smooth animations.
-* **Backend Server Layer:** Next.js Server Actions and explicit Route Handlers operating within Vercel's serverless micro-runtime environment.
-* **Data Tier:** Supabase cloud management instances running transactional PostgreSQL engines.
-* **APIs & Outbound Channels:** Connection links established with the Resend mailing engine for notification dispatch.
-
----
-
-## 🛠️ Tech Stack
-
-* **Frontend:** Next.js 16 (App Router), React, Tailwind CSS, Framer Motion
-* **Backend:** Next.js Server Actions, Next.js API Route Handlers
-* **Database:** Supabase (PostgreSQL)
-* **Authentication:** Custom admin verification leveraging HTTP-Only, secure session-tracking cookies
-* **Notification Engine:** Resend Node SDK
-* **Development / Stacking Tooling:** TypeScript, Next.js Turbopack compiler, Git
-
----
-
-## 📂 Project Structure
-
-```
-portfolio-2026/
-├── src/
-│   ├── actions/          # Next.js server actions executing database CRUD operations
-│   │   └── adminCrud.ts
-│   ├── app/              # Core App Router directory mapping pages, layouts, and API routes
-│   │   ├── admin/        # Dashboard view structures and record management forms
-│   │   ├── api/          # Public and system service JSON endpoints
-│   │   ├── favicon.ico   # Legacy icon graphic fallback
-│   │   ├── globals.css   # Main CSS configuration file
-│   │   ├── icon.png      # Custom workspace favicon asset
-│   │   ├── layout.tsx    # App shell, base typography, and SEO metadata
-│   │   └── page.tsx      # Landing page orchestrating asynchronous component fetches
-│   ├── components/       # Presentation components (showcases, forms, layout elements)
-│   ├── lib/              # Client instances, mock data types, and storage definitions
-│   │   └── supabase.ts
-│   └── types/            # Application data TypeScript types and interfaces
-├── package.json
-└── README.md
-
-```
-
----
-
-## ⚙️ Installation Guide
+## Getting Started
 
 ### Prerequisites
 
-* Node.js runtime environment (v18.17.0 or greater recommended)
-* An active Supabase project instance containing standard data tables
-* A Resend developer API authentication key token
+- Node.js 20.9 or later, with npm
+- Git
+- A Supabase project
+- A Google AI Studio API key (for AI features)
+- A Resend API key (optional, for email notifications)
 
-### Clone Repository
+> **Important:** The included migrations cover authentication, resumes and the knowledge index only. They do **not** create the base content tables. See [Supabase Setup](#supabase-setup).
+
+### Installation
 
 ```bash
 git clone https://github.com/AbdullahRFA/portfolio_web_site.git
-cd portfolio_web_site
-
+cd portfolio_web_site/portfolio-2026
+npm ci
+cp .env.example .env.local
 ```
 
-### Install Dependencies
-
-```bash
-npm install
-
-```
-
-### Environment Variables
-
-Create a file named `.env.local` in the root directory and populate it with the following keys:
-
-| Environment Variable Name | Purpose / Function | Source / Retrieval Location |
-| --- | --- | --- |
-| `NEXT_PUBLIC_SUPABASE_URL` | Public cloud endpoint path for your Supabase project instance | Supabase Project API Settings |
-| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Anonymous browser-safe database interaction public signature token | Supabase Project API Settings |
-| `RESEND_API_KEY` | Private server token string authorizing outbound emails | Resend Developer Dashboard |
-
-### Run Project Locally
-
-To run the local development engine utilizing Next.js Turbopack compilation optimization, execute:
+Fill in `.env.local`, complete the Supabase setup, then start the development server:
 
 ```bash
 npm run dev
-
 ```
 
-Open [http://localhost:3000](https://www.google.com/search?q=http://localhost:3000) inside your web browser to review the local build.
+Open [http://localhost:3000](http://localhost:3000). All commands in this document run from `portfolio-2026/`.
 
----
+### Scripts
 
-## 🚀 Usage Guide
+| Command            | Description                    |
+| ------------------ | ------------------------------ |
+| `npm run dev`      | Start the development server   |
+| `npm run build`    | Create a production build      |
+| `npm start`        | Serve the production build     |
+| `npm run lint`     | Run ESLint                     |
+| `npx tsc --noEmit` | Type-check without emitting    |
 
-### Interacting with the Main Interface
+## Environment Variables
 
-* **Projects Filter:** Click categories like "Web Architecture" or "Mobile Apps" inside the Featured Projects component to filter items live using Framer Motion micro-animations. Clicking a card triggers a modal overlay rendering detailed descriptions and source repository access links.
-* **Connecting:** Fill out the forms in the Contact component. Submitting triggers an immediate background insertion to your Supabase tables while routing an email alert to the admin's inbox.
+| Variable                               | Required            | Description                                    |
+| -------------------------------------- | ------------------- | ---------------------------------------------- |
+| `NEXT_PUBLIC_SUPABASE_URL`             | Yes                 | Supabase project URL                           |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Yes                 | Public Supabase key                            |
+| `NEXT_PUBLIC_SITE_URL`                 | Yes in production   | Base URL for authentication links              |
+| `SUPABASE_SECRET_KEY`                  | For server features | Server-only key for privileged operations      |
+| `SUPER_ADMIN_EMAIL`                    | For admin setup     | Email of the initial super admin               |
+| `GEMINI_API_KEY`                       | For AI features     | Google Gemini API key                          |
+| `GEMINI_CHAT_MODEL`                    | No                  | Defaults to `gemini-3.5-flash-lite`            |
+| `GEMINI_EMBEDDING_MODEL`               | No                  | Defaults to `gemini-embedding-001`             |
+| `RESEND_API_KEY`                       | No                  | Enables contact email notifications            |
 
-### Administrative Operations
+`.env.example` provides a template. `RESEND_API_KEY` is not listed there, so add it manually if needed.
 
-1. Navigate to `/admin/login`.
-2. Provide the secret administrative passphrase token to establish an authorized HTTP cookie session state.
-3. Access individual operational routes like `/admin/projects` or `/admin/blogs` to create new entries or edit existing data fields via server action triggers.
+Legacy Supabase names are also accepted: `NEXT_PUBLIC_SUPABASE_ANON_KEY` and `SUPABASE_SERVICE_ROLE_KEY`.
 
----
+The notification recipient is hard-coded in `src/app/api/contact/route.ts`. Change it before deploying your own copy.
 
-## 📸 Screenshots
+Never commit `.env.local` or real credentials.
 
-| Home | About | 
-|:---:|:---:|
-| <img src="portfolio-2026/public/Screenshots/Screenshot 2026-06-20 at 9.37.53 AM.png" width="400"> | <img src="portfolio-2026/public/Screenshots/Screenshot 2026-06-20 at 5.43.58 PM.png" width="400"> |
+## Supabase Setup
 
-| Projects | Skills | 
-|:---:|:---:|
-| <img src="portfolio-2026/public/Screenshots/Screenshot 2026-06-20 at 5.44.27 PM.png" width="400"> | <img src="portfolio-2026/public/Screenshots/Screenshot 2026-06-20 at 5.44.52 PM.png" width="400"> |
+### 1. Base schema
 
-| Certifications | Blogs | 
-|:---:|:---:|
-| <img src="portfolio-2026/public/Screenshots/Screenshot 2026-06-20 at 5.45.16 PM.png" width="400"> | <img src="portfolio-2026/public/Screenshots/Screenshot 2026-06-20 at 5.45.36 PM.png" width="400"> |
+Create these objects to match the application's queries:
 
-| Guestbooks & Contact| 
-|:---:|
-| <img src="portfolio-2026/public/Screenshots/Screenshot 2026-06-20 at 5.46.14 PM.png" width="520"> | <img src="portfolio-2026/public/Screenshots/Screenshot 2026-06-20 at 5.45.36 PM.png" width="400"> |
+- Content tables: `home_page`, `projects`, `blogs`, `certifications`, `experiences`, `education`, `skills`
+- Visitor tables: `messages`, `guestbook`, `site_analytics`
+- Database function: `increment_visitor_count`
 
+Configure Row Level Security (RLS) policies for each table.
 
+### 2. Migrations
 
----
+Apply the files in `supabase/migrations/` in filename order, using the SQL Editor or Supabase CLI.
 
-## 🔌 API Documentation
+| Migration                                            | Purpose                                            |
+| ---------------------------------------------------- | -------------------------------------------------- |
+| `202612110001_disable_public_auth_signup.sql`        | Rejects public account registration                |
+| `202612110002_invite_token_auth_signup.sql`          | Adds server-authorized, one-time admin invitations |
+| `202612110003_resume_library.sql`                    | Creates resume metadata and a private PDF bucket   |
+| `202612120001_portfolio_knowledge.sql`               | Enables `pgvector`, the index and search function  |
+| `202612130001_expand_portfolio_knowledge_search.sql` | Raises the similarity-search result limit          |
 
-### Contact Submission Route
+### 3. Authentication
 
-* **Endpoint:** `/api/contact`
-* **Method:** `POST`
-* **Request Body Type:** `application/json`
+Under **Authentication → URL Configuration**, allow these redirect URLs:
 
-**Request Body Structure:**
+```text
+http://localhost:3000/auth/callback
+https://your-domain.example/auth/callback
+```
 
-```json
+Also disable public sign-ups in the Supabase Auth settings.
+
+## Admin Account Setup
+
+1. Set the Supabase variables, `SUPER_ADMIN_EMAIL` and `NEXT_PUBLIC_SITE_URL`.
+2. Apply the first two migrations.
+3. Provision the super admin:
+
+   ```bash
+   node --env-file=.env.local scripts/bootstrap-super-admin.mjs
+   ```
+
+4. Sign in at `/admin/login` with the temporary password printed by the script.
+5. Change the password when prompted.
+
+Create further accounts from the **Admin Accounts** section.
+
+> **Warning:** Re-running the bootstrap script resets the existing super admin's password. The temporary password is shown only once.
+
+## AI Assistant
+
+### Setup
+
+1. Create a key at [Google AI Studio](https://aistudio.google.com/api-keys) and set `GEMINI_API_KEY`.
+2. Apply the two knowledge-index migrations.
+3. Build the index:
+
+   ```bash
+   node --env-file=.env.local scripts/index-portfolio-knowledge.mjs
+   ```
+
+Run the indexer again whenever portfolio content or the skills catalog changes. It updates changed passages and removes stale ones.
+
+### Question routing
+
+```mermaid
+flowchart TD
+    Q["Question"] --> F{"FAQ match?"}
+    F -->|Yes| L["Local answer"]
+    F -->|No| R{"Server-side classification"}
+    R -->|General| G["Gemini answer"]
+    R -->|Overview or full category| C["Load complete records"]
+    R -->|Specific portfolio question| E["Embed question"]
+    E --> V["pgvector similarity search"]
+    C --> P["Grounded Gemini answer"]
+    V --> P
+```
+
+FAQ answers need no Gemini request. The chat API limits questions to 500 characters and applies an in-memory limit of 12 requests per minute per IP address, tracked separately by each server instance.
+
+## Project Structure
+
+```text
+portfolio_web_site/
+├── README.md
+└── portfolio-2026/
+    ├── src/
+    │   ├── actions/        # Server Actions
+    │   ├── app/            # Pages, admin dashboard, API routes, auth callback
+    │   ├── components/     # UI components
+    │   ├── data/           # Shared skills catalog
+    │   ├── lib/            # Supabase, auth and AI utilities
+    │   ├── types/          # TypeScript types
+    │   └── proxy.ts        # Admin route protection
+    ├── scripts/            # Super-admin bootstrap and knowledge indexer
+    ├── supabase/migrations/
+    ├── docs/               # RAG implementation plan
+    ├── public/             # Static assets and screenshots
+    ├── .env.example
+    └── package.json
+```
+
+## API Reference
+
+| Endpoint                     | Methods         | Access | Description                              |
+| ---------------------------- | --------------- | ------ | ---------------------------------------- |
+| `/api/chat`                  | `POST`          | Public | Assistant questions                      |
+| `/api/contact`               | `POST`          | Public | Save a message and optionally send email |
+| `/api/projects`              | `GET`           | Public | List projects                            |
+| `/api/projects`              | `POST`          | Admin  | Create a project                         |
+| `/api/resumes`               | `GET`           | Public | List available resumes                   |
+| `/api/resumes/[id]/preview`  | `GET`           | Public | Temporary preview link (10 minutes)      |
+| `/api/resumes/[id]/download` | `GET`           | Public | Temporary download link (60 seconds)     |
+| `/api/admin/resumes`         | `GET`, `POST`   | Admin  | List and register resumes                |
+| `/api/admin/resumes/[id]`    | `PATCH`, `DELETE` | Admin | Update or delete a resume               |
+| `/api/admin/resumes/upload`  | `POST`, `DELETE` | Admin | Prepare an upload or remove an orphan    |
+| `/api/views`                 | `GET`, `POST`   | Public | Read or increment the visitor count      |
+| `/api/health`                | `GET`           | Public | Check Supabase connectivity              |
+| `/auth/callback`             | `GET`           | Public | Exchange an auth code for a session      |
+
+### Example: contact submission
+
+```http
+POST /api/contact
+Content-Type: application/json
+
 {
   "name": "Alex Mercer",
-  "email": "alex@infrastructure.io",
-  "message": "Encountered your systems portfolio framework. Are you open to custom architecture consultation?"
+  "email": "alex@example.com",
+  "message": "I would like to discuss a software engineering opportunity."
 }
-
 ```
 
-**Response Example (201 Created):**
+Success response (`201 Created`):
 
 ```json
 {
   "success": true,
   "message": "Message received and transmission synchronized!"
 }
-
 ```
 
----
+Field limits are 100 characters for `name`, 254 for `email` and 5,000 for `message`.
 
-## 🗄️ Database Design
+## Testing and Quality Checks
 
-The system maps properties directly onto relational Supabase operational storage tables.
+The repository does not yet include an automated test suite. Before submitting changes, run:
 
-### Core Schema Collections
+```bash
+npm run lint
+npx tsc --noEmit
+npm run build
+```
 
-* **`home_page`**: Tracks main hero parameters, bio descriptions, role lists, and cv location paths.
-* **`projects`**: Schema tracking development elements (title, description, long_description, image_url, tech_stack, live_url, github_url, sort_order).
-* **`blogs`**: Storage for articles (slug, title, excerpt, date, category, reading_time, content, image_url, sort_order).
-* **`messages`**: Log tracking connection details (name, email, message, created_at).
-* **`certifications` / `experiences` / `education**`: Tables tracking credential badges, professional employment timelines, and educational history.
+Then check these flows manually:
 
----
+- Navigation and layouts on mobile, tablet and desktop
+- Contact form and guestbook submissions
+- Admin sign-in, role restrictions and password recovery
+- Resume upload, preview, download and deletion
+- FAQ, general and portfolio-specific assistant questions
 
-## 🔐 Security Features
+## Security and Privacy
 
-* **HTTP-Only Session Cookies:** Administrative authentication states are verified securely on the server via HTTP-Only cookies (`admin_auth`) that cannot be accessed by client-side browser scripts, mitigating Cross-Site Scripting (XSS) session theft.
-* **Strict Server Input Validation:** The contact route handles inputs using strict runtime assertions to ensure requests contain complete, valid body text before executing database queries or out-of-network communication runs.
-* **Parameterized SQL Queries:** Supabase client calls are handled using parameterized object abstractions, protecting data rows against SQL Injection attacks out-of-the-box.
+- Admin routes require an authenticated account with an admin role.
+- Admin Server Actions verify the session before running.
+- Public registration is rejected by a database trigger.
+- Secret and Gemini keys stay on the server.
+- Resume PDFs are kept in a private bucket (PDF only, 25 MB maximum) and served through expiring signed URLs.
+- Contact input is validated and escaped before being placed in email HTML.
+- The knowledge index is accessible only to the service role.
+- Non-FAQ questions are sent to Google Gemini. The application does not store chat history, but Google's free tier may use prompts to improve its products. Do not submit sensitive information.
 
----
+## Deployment
 
-## 🧪 Testing
+1. Import the repository into Vercel and set the root directory to `portfolio-2026`.
+2. Add the environment variables, using your production URL for `NEXT_PUBLIC_SITE_URL`.
+3. Apply the migrations and configure the redirect URLs in Supabase.
+4. Deploy.
+5. Run the knowledge indexer against the production database.
 
-### Manual & Automation Architecture
+## Roadmap
 
-The codebase is structured to facilitate integration testing using frameworks like Playwright for end-to-end user flows and Postman for verification of REST endpoints.
+- Multi-factor authentication for admin accounts
+- Better AI retrieval through ranking, filtering and evaluation
+- Optional session-based conversation context
+- Markdown or MDX blog rendering with syntax highlighting
+- Visitor analytics
+- Playwright end-to-end and API regression tests
+- Image, caching and accessibility improvements
 
-### Key Verification Protocols
+## Contributing
 
-* **Contact Form Transmission:** Verifies data validation logic and ensures successful API integration with Supabase data tables and the Resend notification delivery queue.
-* **State Route Mutation Blockers:** Confirms unauthorized client requests attempting to trigger data mutation Server Actions are blocked without a verified administrative cookie value.
+1. Fork the repository on GitHub.
+2. Clone your fork and create a branch: `git checkout -b feature/your-feature-name`
+3. Make your changes and run the [quality checks](#testing-and-quality-checks).
+4. Commit: `git commit -m "feat: describe your change"`
+5. Push: `git push origin feature/your-feature-name`
+6. Open a pull request, including screenshots for UI changes.
 
----
-
-## 📈 Future Improvements
-
-* **Authentication Upgrade:** Replace basic cookie tracking configurations with comprehensive Supabase Auth or multi-factor OAuth workflows.
-* **Dynamic Markdown Rendering:** Add full MDX syntax parsing inside the `BlogShowcase` modal container to allow structured code block highlighting, embedded media components, and links within articles.
-* **Automated Storage Buckets:** Integrate Supabase Storage API buckets directly into the Admin file inputs, automating image asset rendering and CDN distribution management.
-
----
-
-## 🤝 Contributing
-
-Contributions are welcome! If you want to refine components, enhance theme logic, or optimize database handlers:
-
-1. Fork the repository.
-2. Create a descriptive branch (`git checkout -b feature/OptimizedBentoLayout`).
-3. Commit your modifications cleanly.
-4. Push your updates to your branch (`git push origin feature/OptimizedBentoLayout`).
-5. Open a Pull Request describing your changes.
-
----
-
+## Author
 
 **Abdullah Nazmus-Sakib**
+Software Engineer · Full-Stack Developer · AI/ML and SQA Enthusiast
 
-- **Role:** Computer Science & Engineering Undergraduate Developer
-- **Specializations:** Full-Stack Developer (MERN, Python/Django/Flask, Next.js, TypeScript, MySQL) | AI/ML & SQA Learner | Flutter Developer
-- **Status:** Aspiring Software Engineer | Open to Software Engineering Internships
-- **GitHub:** [@AbdullahRFA](https://github.com/AbdullahRFA)
-- **LinkedIn:** [@AbdullahRFA](https://www.linkedin.com/in/abdullahrfa/)
+- B.Sc. in Computer Science and Engineering, Jahangirnagar University, Bangladesh
+- Currently pursuing an M.Sc. in Computer Science and Engineering
 
----
+[Portfolio](https://portfolio-web-site-tau-three.vercel.app/) · [GitHub](https://github.com/AbdullahRFA) · [LinkedIn](https://www.linkedin.com/in/abdullahrfa/)
 
-## 📄 License
+## License
 
-This system portfolio codebase is distributed open-source under the terms of the **MIT License**. You are free to copy, modify, and distribute the code for personal or commercial projects. Refer to the base repository declarations for detailed permissions guidelines.
+Distributed under the MIT License. See [LICENSE](LICENSE) for details.
