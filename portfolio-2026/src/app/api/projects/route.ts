@@ -1,7 +1,7 @@
 // src/app/api/projects/route.ts
 import { NextResponse } from "next/server";
 import { supabase } from "../../../lib/supabase";
-import { ADMIN_SESSION_COOKIE, isValidAdminSession } from "../../../lib/adminAuth";
+import { getAuthenticatedAdmin } from "../../../lib/adminAuth";
 
 // FORCE VERCEL SERVERLESS RUNTIME TO EXECUTE A LIVE DATABASE LOOKUP ON EVERY API CALL
 export const dynamic = 'force-dynamic';
@@ -28,15 +28,12 @@ export async function GET() {
 
 export async function POST(request: Request) {
   try {
-    const sessionCookie = request.headers
-      .get("cookie")
-      ?.split(";")
-      .map((cookie) => cookie.trim())
-      .find((cookie) => cookie.startsWith(`${ADMIN_SESSION_COOKIE}=`))
-      ?.slice(ADMIN_SESSION_COOKIE.length + 1);
-
-    if (!isValidAdminSession(sessionCookie)) {
+    const admin = await getAuthenticatedAdmin();
+    if (!admin) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+    if (admin.user.app_metadata?.must_change_password) {
+      return NextResponse.json({ error: "Change your password before continuing." }, { status: 403 });
     }
 
     const body = await request.json();

@@ -8,7 +8,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   const pathname = usePathname();
   const router = useRouter();
 
-  if (pathname === "/admin/login") return <>{children}</>;
+  if (pathname === "/admin/login" || pathname === "/admin/change-password") return <>{children}</>;
 
   const menu = [
     { name: "Home Page Config", path: "/admin" },
@@ -20,6 +20,8 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     { name: "Certifications", path: "/admin/certifications" },
     { name: "Guestbook", path: "/admin/guestbook" },
     { name: "Messages", path: "/admin/messages" },
+    { name: "Admin Accounts", path: "/admin/users" },
+    { name: "Change Password", path: "/admin/change-password" },
   ];
 
   const handleLogout = async () => {
