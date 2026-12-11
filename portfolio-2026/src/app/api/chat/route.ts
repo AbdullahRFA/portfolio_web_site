@@ -73,7 +73,7 @@ function serializeCatalogRow(row: Record<string, unknown>) {
     .join("\n");
 }
 
-async function loadCompleteCatalog(catalogType: PortfolioCatalogType) {
+async function loadCompleteCatalog(catalogType: Exclude<PortfolioCatalogType, "overview">) {
   const adminClient = createSupabaseAdminClient();
   const queries = {
     project: () => adminClient.from("projects").select("id, title, description, category, tech_stack").order("created_at", { ascending: false }),
@@ -106,6 +106,40 @@ async function loadCompleteCatalog(catalogType: PortfolioCatalogType) {
       similarity: 1,
     } satisfies RetrievedPortfolioSource;
   });
+}
+
+async function loadPortfolioOverview() {
+  const catalogTypes: Array<Exclude<PortfolioCatalogType, "overview" | "blog">> = [
+    "project",
+    "skill",
+    "certification",
+    "experience",
+    "education",
+  ];
+  const catalogs = await Promise.all(catalogTypes.map(loadCompleteCatalog));
+  const profile: RetrievedPortfolioSource = {
+    source_type: "profile",
+    title: "About Abdullah Nazmus Sakib",
+    content: "Abdullah Nazmus Sakib is a Computer Science and Engineering graduate from Jahangirnagar University. His portfolio focuses on full-stack and mobile application development, AI/ML and LLM engineering, and software quality assurance. He is available for Software Engineering internship opportunities.",
+    source_path: "/#about",
+    similarity: 1,
+  };
+  const allEntries = [profile, ...catalogs.flat()];
+  const sections = new Map<string, RetrievedPortfolioSource>();
+
+  for (const entry of allEntries) {
+    const section = sections.get(entry.source_type);
+    if (section) {
+      section.content += `\n\n${entry.title}\n${entry.content}`;
+    } else {
+      sections.set(entry.source_type, {
+        ...entry,
+        title: entry.source_type === "profile" ? "About and profile" : `${entry.source_type[0].toUpperCase()}${entry.source_type.slice(1)} overview`,
+      });
+    }
+  }
+
+  return [...sections.values()];
 }
 
 export async function POST(request: NextRequest) {
@@ -159,6 +193,19 @@ export async function POST(request: NextRequest) {
     if (route.kind === "general") {
       const answer = await generateGeneralAnswer(question);
       return NextResponse.json({ answer, kind: "general", sources: [] });
+    }
+
+    if (route.catalogType === "overview") {
+      const sources = await loadPortfolioOverview();
+      const answer = await generatePortfolioAnswer(question, sources, {
+        ownerOverview: true,
+        maxOutputTokens: 750,
+      });
+      return NextResponse.json({
+        answer,
+        kind: "portfolio",
+        sources: sources.map(({ title, source_path }) => ({ title, href: source_path })),
+      });
     }
 
     if (route.catalogType) {

@@ -66,7 +66,7 @@ export type RetrievedPortfolioSource = {
 export async function generatePortfolioAnswer(
   question: string,
   sources: RetrievedPortfolioSource[],
-  options: { includeEverySource?: boolean; maxOutputTokens?: number } = {},
+  options: { includeEverySource?: boolean; ownerOverview?: boolean; maxOutputTokens?: number } = {},
 ) {
   const { apiKey, chatModel } = getGeminiConfig();
   const context = sources
@@ -95,6 +95,11 @@ export async function generatePortfolioAnswer(
             ...(options.includeEverySource ? [
               "The supplied passages are the complete requested catalog. Include every numbered passage exactly once in your answer; do not omit, combine, or invent entries.",
               "Use a concise numbered list with one source item per line. Preserve each source title exactly.",
+            ] : []),
+            ...(options.ownerOverview ? [
+              "The user wants a concise overview of the portfolio owner. Synthesize the supplied About, education, experience, skills, project, and certification information into a natural 2-3 paragraph introduction.",
+              "Prioritize the owner's background, education, professional experience, and technical focus. Mention projects or certifications as supporting examples, without dumping the full catalogs.",
+              "Do not claim you lack personal details when the supplied portfolio passages contain them.",
             ] : []),
           ].join(" "),
         }],

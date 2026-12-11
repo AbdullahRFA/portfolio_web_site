@@ -88,7 +88,7 @@ function normalizeQuestion(value: string) {
     .replace(/\s+/g, " ");
 }
 
-export type PortfolioCatalogType = "project" | "skill" | "certification" | "experience" | "education" | "blog";
+export type PortfolioCatalogType = "project" | "skill" | "certification" | "experience" | "education" | "blog" | "overview";
 
 export function getPortfolioCatalogType(question: string): PortfolioCatalogType | null {
   const normalized = normalizeQuestion(question);
@@ -120,10 +120,13 @@ export function classifyChatQuestion(question: string): ChatRoute {
   const catalogType = getPortfolioCatalogType(question);
   if (catalogType) return { kind: "portfolio", catalogType };
 
-  const hasOwnerContext = /\b(abdullah|sakib|his|her|their|my portfolio|your portfolio|this portfolio|portfolio owner)\b/.test(normalized);
+  const hasOwnerContext = /\b(abdullah[a-z]*|sakib|his|her|their|my portfolio|your portfolio|this portfolio|portfolio owner)\b/.test(normalized);
   const genericKnowledgeQuery = /\b(best|recommend|recommendation|define|definition|explain|teach me|how to learn|should i learn|what is|what are)\b/.test(normalized);
   const requiresPortfolioData = /\b(projects?|skills?|technologies|tech stack|certifications?|certificates?|experience|education|resume|cv|availability|achievements?|work history|portfolio)\b/.test(normalized);
   if (hasOwnerContext && requiresPortfolioData) return { kind: "portfolio", catalogType: null };
+  if (hasOwnerContext && /\b(tell|say|describe|about|background|something|overview|summary)\b/.test(normalized)) {
+    return { kind: "portfolio", catalogType: "overview" };
+  }
 
   const faq = matchOfflineFaq(question);
   if (faq && (!genericKnowledgeQuery || hasOwnerContext || faq.id === "contact")) {
