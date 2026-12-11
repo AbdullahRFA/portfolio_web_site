@@ -41,10 +41,12 @@ export async function proxy(request: NextRequest) {
   const { data: { user } } = await supabase.auth.getUser();
   const role = getAdminRole(user);
   const isLoginPage = pathname === "/admin/login";
+  const isForgotPasswordPage = pathname === "/admin/forgot-password";
   const isPasswordPage = pathname === "/admin/change-password";
+  const isResetPasswordPage = pathname === "/admin/reset-password";
 
   if (!user || !role) {
-    if (isLoginPage) return response;
+    if (isLoginPage || isForgotPasswordPage) return response;
     return copyCookies(response, NextResponse.redirect(new URL("/admin/login", request.url)));
   }
 
@@ -59,7 +61,7 @@ export async function proxy(request: NextRequest) {
     return copyCookies(response, NextResponse.redirect(new URL(destination, request.url)));
   }
 
-  if (user.app_metadata?.must_change_password && !isPasswordPage) {
+  if (user.app_metadata?.must_change_password && !isPasswordPage && !isResetPasswordPage) {
     return copyCookies(
       response,
       NextResponse.redirect(new URL("/admin/change-password", request.url)),

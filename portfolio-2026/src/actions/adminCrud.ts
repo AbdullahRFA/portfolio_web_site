@@ -71,6 +71,34 @@ export async function loginAdmin(email: string, password: string) {
   }
 }
 
+export async function requestAdminPasswordReset(email: string) {
+  const normalizedEmail = typeof email === "string" ? email.trim().toLowerCase() : "";
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail)) {
+    return { success: false, error: "Enter a valid email address." };
+  }
+
+  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL?.trim().replace(/\/$/, "")
+    ?? (process.env.NODE_ENV !== "production" ? "http://localhost:3000" : "");
+  if (!siteUrl) {
+    return { success: false, error: "Password recovery is not configured. Contact the site owner." };
+  }
+
+  try {
+    const client = await createSupabaseServerClient();
+    const { error } = await client.auth.resetPasswordForEmail(normalizedEmail, {
+      redirectTo: `${siteUrl}/auth/callback?next=/admin/reset-password`,
+    });
+
+    if (error) {
+      // Keep the response generic so this action does not reveal whether an email is registered.
+      return { success: true };
+    }
+    return { success: true };
+  } catch {
+    return { success: false, error: "Password recovery is temporarily unavailable. Try again later." };
+  }
+}
+
 export async function logoutAdmin() {
   const client = await createSupabaseServerClient();
   await client.auth.signOut();

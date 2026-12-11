@@ -8,7 +8,9 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   const pathname = usePathname();
   const router = useRouter();
 
-  if (pathname === "/admin/login" || pathname === "/admin/change-password") return <>{children}</>;
+  if (["/admin/login", "/admin/forgot-password", "/admin/change-password", "/admin/reset-password"].includes(pathname)) {
+    return <>{children}</>;
+  }
 
   const menu = [
     { name: "Home Page Config", path: "/admin" },

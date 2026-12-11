@@ -1,6 +1,7 @@
 "use client";
 
 import { Suspense, useState } from "react";
+import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { loginAdmin } from "../../../actions/adminCrud";
 
@@ -42,6 +43,11 @@ function AdminLoginForm() {
             Supabase login is not configured. Ask the site owner to finish the server setup.
           </p>
         )}
+        {searchParams.get("reset") === "invalid" && (
+          <p role="alert" className="text-amber-300 text-sm mb-4">
+            That password reset link is invalid or expired. Request a new one.
+          </p>
+        )}
         <label htmlFor="admin-email" className="block text-xs font-bold text-zinc-400 mb-2">Username (email)</label>
         <input
           id="admin-email"
@@ -68,6 +74,9 @@ function AdminLoginForm() {
         <button type="submit" disabled={isSubmitting} className="w-full py-3 rounded-xl bg-cyan-500 text-zinc-950 font-bold hover:bg-cyan-400 transition-colors disabled:cursor-wait disabled:opacity-60">
           {isSubmitting ? "Signing in…" : "Sign in"}
         </button>
+        <Link href="/admin/forgot-password" className="mt-4 block text-center text-sm font-semibold text-cyan-300 hover:text-cyan-200">
+          Forgot password?
+        </Link>
       </form>
     </div>
   );
