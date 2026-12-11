@@ -19,7 +19,12 @@ export default function AdminUsersPage() {
     setCopied(false);
     setIsSubmitting(true);
     try {
-      setCreatedAccount(await createAdminAccount(email));
+      const result = await createAdminAccount(email);
+      if (!result.success) {
+        setError(result.error);
+        return;
+      }
+      setCreatedAccount(result.account);
       setEmail("");
     } catch (createError) {
       setError(createError instanceof Error ? createError.message : "Unable to create the account.");

@@ -105,36 +105,77 @@ export async function logoutAdmin() {
 }
 
 export async function createAdminAccount(email: string) {
-  const currentAdmin = await requireAdmin();
-  if (currentAdmin.role !== "super_admin") throw new Error("Only the super admin can create accounts.");
+  let stage = "authorization";
+  try {
+    const currentAdmin = await requireAdmin();
+    if (currentAdmin.role !== "super_admin") {
+      return { success: false as const, error: "Only the super admin can create accounts." };
+    }
 
-  const normalizedEmail = email.trim().toLowerCase();
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail)) {
-    throw new Error("Enter a valid email address. This email is the user's login username.");
+    if (typeof email !== "string") {
+      return { success: false as const, error: "Enter a valid email address." };
+    }
+    const normalizedEmail = email.trim().toLowerCase();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail)) {
+      return { success: false as const, error: "Enter a valid email address. This email is the user's login username." };
+    }
+
+    stage = "service_client";
+    const temporaryPassword = randomBytes(24).toString("base64url");
+    const inviteToken = randomBytes(32).toString("base64url");
+    const adminClient = createSupabaseAdminClient();
+
+    stage = "invite";
+    const { error: inviteError } = await adminClient
+      .from("admin_user_invites")
+      .upsert({ email: normalizedEmail, invite_token: inviteToken }, { onConflict: "email" });
+    if (inviteError) {
+      console.error("Admin account invite insert failed", { code: inviteError.code });
+      return {
+        success: false as const,
+        error: inviteError.code === "PGRST205"
+          ? "Admin account setup is incomplete. Apply the latest Supabase invite migration."
+          : "Could not prepare the account invite. Check the Supabase server key and invite table permissions.",
+      };
+    }
+
+    stage = "auth_user";
+    const { data, error } = await adminClient.auth.admin.createUser({
+      email: normalizedEmail,
+      password: temporaryPassword,
+      email_confirm: true,
+      app_metadata: { role: "admin", must_change_password: true },
+      user_metadata: { _admin_invite_token: inviteToken },
+    });
+
+    if (error) {
+      await adminClient.from("admin_user_invites").delete().eq("email", normalizedEmail).eq("invite_token", inviteToken);
+      console.error("Supabase rejected admin account creation", { code: error.code, status: error.status });
+      const duplicateEmail = error.code === "email_exists" || error.code === "user_already_exists";
+      return {
+        success: false as const,
+        error: duplicateEmail
+          ? "An account with this email already exists. Use a different email address."
+          : "Supabase could not create this account. Check Supabase Auth settings and server logs.",
+      };
+    }
+
+    return {
+      success: true as const,
+      account: { email: data.user.email ?? normalizedEmail, temporaryPassword },
+    };
+  } catch (error) {
+    const details = error instanceof Error ? { name: error.name } : { name: "UnknownError" };
+    console.error("Admin account provisioning failed", { stage, ...details });
+    return {
+      success: false as const,
+      error: stage === "service_client"
+        ? "Admin account creation is not configured. Set the server-only Supabase secret key in this deployment."
+        : stage === "authorization"
+          ? "Your admin session is not authorized to create accounts. Sign in again as the super admin."
+          : "Could not create this admin account. Please retry or check the server logs.",
+    };
   }
-
-  const temporaryPassword = randomBytes(24).toString("base64url");
-  const inviteToken = randomBytes(32).toString("base64url");
-  const adminClient = createSupabaseAdminClient();
-  const { error: inviteError } = await adminClient
-    .from("admin_user_invites")
-    .insert({ email: normalizedEmail, invite_token: inviteToken });
-  if (inviteError) throw new Error(inviteError.message);
-
-  const { data, error } = await adminClient.auth.admin.createUser({
-    email: normalizedEmail,
-    password: temporaryPassword,
-    email_confirm: true,
-    app_metadata: { role: "admin", must_change_password: true },
-    user_metadata: { _admin_invite_token: inviteToken },
-  });
-
-  if (error) {
-    await adminClient.from("admin_user_invites").delete().eq("email", normalizedEmail).eq("invite_token", inviteToken);
-    throw new Error(error.message);
-  }
-  revalidatePath("/admin/users");
-  return { email: data.user.email ?? normalizedEmail, temporaryPassword };
 }
 
 export async function changeAdminPassword(password: string) {
